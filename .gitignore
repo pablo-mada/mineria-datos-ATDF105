@@ -1,0 +1,16 @@
+.venv/
+.vscode/
+Correcciones/
+Creación/
+.DS_Store
+
+# Solo archivos sueltos de la raíz
+/*.pdf
+/*.docx
+/*.doc
+/*.pptx
+/*.xlsx
+
+# Subcarpetas de Datasets
+Datasets/adult/
+Datasets/bank+marketing/
