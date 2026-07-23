@@ -60,6 +60,17 @@ Semana_05/
 ├── Intro Semana 5.docx                  — Introducción semanal
 ├── Notebook_3-Semana_05.ipynb           — PCA, Árboles y Redes Neuronales
 └── PDF5_PCA y Modelo Arbol de...        — Material de apoyo
+
+Semana_06/
+├── ATDF105_U3_T5.pdf                    — Contenido Unidad 3 (NB)
+├── ATDF105_U3_T6.pdf                    — Contenido Unidad 3 (SVM)
+├── ATDF105_U3_T7.pdf                    — Contenido Unidad 3 (KNN)
+├── ATDF105_U3_T8.pdf                    — Contenido Unidad 3
+├── ATDF105_U3_T9.pdf                    — Contenido Unidad 3
+├── Clase_06_beamer.pdf                  — Presentación clase (Beamer)
+├── Clase_06_beamer.tex                  — Fuente LaTeX
+├── Notebook_4-Semana_06.ipynb           — SVM, Naive Bayes y KNN
+└── PDF6_ModeloMaquinaSoporteVectorial - Modelo Naive Bayes - KNN.pdf
 ```
 
 ## Notebooks
@@ -69,6 +80,7 @@ Semana_05/
 | 03 | `Notebook_01-Semana_03` | Análisis Exploratorio de Datos (EDA) — limpieza, transformación, visualización, pruebas de hipótesis | AE1 |
 | 04 | `Notebook_2-Semana_04` | Regresión Lineal y Logística — modelado, estandarización, métricas de clasificación | AE2 |
 | 05 | `Notebook_3-Semana_05` | PCA, Árboles de Decisión, Redes Neuronales — reducción de dimensionalidad y clasificación | AE2 |
+| 06 | `Notebook_4-Semana_06` | SVM, Naive Bayes, KNN — clasificación supervisada con kernels, probabilidades y vecindad | AE2 |
 
 ## Evaluaciones
 

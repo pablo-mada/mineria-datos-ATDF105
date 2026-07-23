@@ -1,0 +1,368 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes,arrows}
+
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamersize{text margin left=1em, text margin right=1em}
+
+\definecolor{unabblue}{RGB}{0, 48, 87}
+\definecolor{unabgold}{RGB}{200, 155, 64}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{frametitle}{fg=white, bg=unabblue}
+\setbeamercolor{structure}{fg=unabblue}
+\setbeamercolor{section in head/foot}{bg=unabblue, fg=white}
+\setbeamercolor{author in head/foot}{bg=unabblue, fg=white}
+
+\logo{\includegraphics[height=0.8cm]{/Users/pablo/Desktop/UNAB/Mineria de Datos/Creación/uddo_logo_unab.png}}
+
+\title[Minería de Datos]{Minería de Datos}
+\subtitle{Máquina de Soporte Vectorial, Naive Bayes y KNN}
+\author[Pablo Madariaga]{Prof. Pablo Madariaga}
+\institute[UNAB]{Universidad Andrés Bello}
+\date{Semana 6 --- Unidad 3}
+
+\begin{document}
+
+\begin{frame}[plain]
+\maketitle
+\end{frame}
+
+\begin{frame}{Contenidos}
+\begin{itemize}
+    \item Máquina de Soporte Vectorial (SVM) --- Tema 6
+    \item Clasificación Naive Bayes --- Tema 5
+    \item K-Vecinos más cercanos (KNN) --- Tema 7
+\end{itemize}
+\end{frame}
+
+% ======================================================================
+% TEMA 6: SVM
+% ======================================================================
+
+\section{Máquina de Soporte Vectorial}
+
+\begin{frame}{SVM --- Fundamentos}
+\textbf{Idea central:} encontrar el \alert{hiperplano óptimo} que separe dos clases maximizando la distancia (margen).
+
+\vspace{0.3em}
+\alert{Hiperplano:} $\mathbf{w}^\top \mathbf{x} + b = 0$ \quad (frontera de decisión)
+
+\vspace{0.3em}
+\textbf{Vectores soporte:} puntos más cercanos al hiperplano. Definen el margen. Si se mueven, el hiperplano cambia. El resto de los datos no influyen.
+
+\vspace{0.3em}
+\textbf{Margen:} distancia entre el hiperplano y los vectores soporte. A mayor margen, mejor generalización.
+\end{frame}
+
+\begin{frame}{SVM --- Visualización}
+\begin{center}
+\includegraphics[width=0.43\textwidth]{../Creación/figuras/svm1.png}\hfill
+\includegraphics[width=0.43\textwidth]{../Creación/figuras/svm2.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{SVM --- Kernel Trick}
+\begin{center}
+\includegraphics[width=0.6\textwidth]{../Creación/figuras/svm3.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Clasificación Lineal y No Lineal}
+\textbf{Clasificación lineal:} las clases son separables por una línea recta. SVM busca el hiperplano con margen máximo.
+
+\vspace{0.5em}
+\textbf{Clasificación no lineal:} cuando los datos no son separables linealmente, se usa el \alert{kernel trick}: proyectar los datos a un espacio de mayor dimensión donde sí lo sean, sin calcular la transformación explícitamente.
+
+\vspace{0.5em}
+\textbf{Kernels comunes:}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Kernel} & \textbf{Fórmula} \\
+\midrule
+Lineal & $K(\mathbf{x}_i, \mathbf{x}_j) = \mathbf{x}_i^\top \mathbf{x}_j$ \\
+Polinómico & $K(\mathbf{x}_i, \mathbf{x}_j) = (\mathbf{x}_i^\top \mathbf{x}_j + c)^d$ \\
+Gaussiano (RBF) & $K(\mathbf{x}_i, \mathbf{x}_j) = \exp\bigl(-\gamma \lVert\mathbf{x}_i - \mathbf{x}_j\rVert^2\bigr)$ \\
+Sigmoide & $K(\mathbf{x}_i, \mathbf{x}_j) = \tanh(\kappa \mathbf{x}_i^\top \mathbf{x}_j + \theta)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3em}
+RBF es el más usado: $\gamma$ pequeño $\to$ modelo simple, $\gamma$ grande $\to$ sobreajuste.
+\end{frame}
+
+\begin{frame}{SVM --- Ventajas y Desventajas}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\alert{Ventajas}
+\begin{itemize}
+    \item Eficaz en alta dimensionalidad
+    \item Kernel trick para separación compleja
+    \item Buena generalización (margen máximo)
+    \item Robusta frente a \textit{outliers}
+    \item Funciona con conjuntos pequeños/medianos
+\end{itemize}
+
+\column{0.48\textwidth}
+\alert{Desventajas}
+\begin{itemize}
+    \item Costoso en grandes volúmenes (escala cuadrática a cúbica)
+    \item Sensible a kernel y parámetros ($C$, $\gamma$)
+    \item Bajo rendimiento con datos muy ruidosos
+    \item Difícil interpretabilidad (kernel no lineal)
+    \item No da probabilidades ni multiclase nativo
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% TEMA 5: NAIVE BAYES
+% ======================================================================
+
+\section{Clasificación Naive Bayes}
+
+\begin{frame}{Teorema de Bayes}
+\[
+P(A \mid B) = \frac{P(B \mid A) \, P(A)}{P(B)}
+\]
+
+\vspace{0.3em}
+\begin{itemize}
+    \item $P(A \mid B)$: \alert{probabilidad posterior} --- $A$ dado $B$
+    \item $P(B \mid A)$: \alert{verosimilitud} --- $B$ dado $A$
+    \item $P(A)$: \alert{probabilidad previa} --- creencia inicial
+    \item $P(B)$: \alert{evidencia} --- probabilidad marginal
+\end{itemize}
+
+\vspace{0.5em}
+\textbf{Ejemplo clínico:}
+$A$ = enfermedad (1\%), $B$ = test positivo (5\%)
+$P(B\mid A) = 0.99$ (sensibilidad del test, 99\%)
+\[
+P(A\mid B) = \frac{\alert{0.99} \times 0.01}{0.05} \approx 19.8\%
+\]
+A pesar del test positivo, la probabilidad real es $\approx 20\%$ por la baja prevalencia.
+\end{frame}
+
+\begin{frame}{Clasificador Naive Bayes}
+\textbf{Supuesto:} todos los atributos son \alert{condicionalmente independientes} dada la clase.
+
+\[
+P(C_k \mid \mathbf{x}) = \frac{P(C_k) \prod_{i=1}^{p} P(x_i \mid C_k)}{P(\mathbf{x})}
+\]
+
+\vspace{0.3em}
+\textbf{Pasos:}
+\begin{enumerate}
+    \item Calcular $P(C_k)$ = frecuencia de cada clase
+    \item Para cada atributo, estimar $P(x_i \mid C_k)$ según su tipo (Gaussiano, Multinomial o Bernoulli)
+    \item Clasificar: multiplicar $P(C_k)$ por todas las $P(x_i \mid C_k)$ y escoger la clase con mayor valor
+\end{enumerate}
+
+\vspace{0.3em}
+\alert{Problema de frecuencia cero:} si un atributo nunca aparece en una clase, $P=0$ y anula todo. \textbf{Solución:} suavizado de Laplace ($\alpha=1$).
+\end{frame}
+
+\begin{frame}{Variantes del Clasificador Bayesiano}
+\begin{center}
+\begin{tabular}{p{2cm}p{4.5cm}p{4.5cm}}
+\toprule
+\textbf{Variante} & \textbf{Características} & \textbf{Uso} \\
+\midrule
+\alert{NB} & Atributos independientes. Simple y rápido. & Texto, spam, alta dimensionalidad. \\
+\midrule
+\alert{TAN} & Cada atributo puede tener un padre adicional (árbol). & Dependencias moderadas. \\
+\midrule
+\alert{BAN} & Red bayesiana completa entre atributos. & Dependencias complejas. \\
+\bottomrule
+\end{tabular}
+\end{center}
+NB $\to$ TAN $\to$ BAN: mayor flexibilidad, mayor costo computacional.
+\end{frame}
+
+\begin{frame}{Naive Bayes --- Ventajas, Desventajas y Aplicaciones}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\alert{Ventajas}
+\begin{itemize}
+    \item Rápido (escala lineal)
+    \item Funciona con alta dimensionalidad
+    \item Robusto con datos faltantes
+    \item Interpretable
+    \item Multiclase nativo
+\end{itemize}
+
+\column{0.48\textwidth}
+\alert{Desventajas}
+\begin{itemize}
+    \item Supuesto de independencia poco realista
+    \item Sensible a correlación entre atributos
+    \item Frecuencia cero (mitigado con suavizado)
+\end{itemize}
+\end{columns}
+
+\vspace{0.5em}
+\textbf{Aplicaciones:} filtrado de spam, clasificación de texto, análisis de opinión, sistemas de recomendación, predicción multiclase.
+\end{frame}
+
+% ======================================================================
+% TEMA 7: KNN
+% ======================================================================
+
+\section{K-Vecinos más cercanos}
+
+\begin{frame}{KNN --- Definición y Funcionamiento}
+\begin{itemize}
+    \item Algoritmo \alert{supervisado}, \alert{no paramétrico} y \alert{perezoso}
+    \item No construye modelo en entrenamiento, solo memoriza
+    \item Clasifica según similitud con los $K$ vecinos
+\end{itemize}
+
+\vspace{0.3em}
+\textbf{Pasos:}
+\begin{enumerate}
+    \item Elegir $K$
+    \item Calcular distancia a todos los puntos de entrenamiento
+    \item Seleccionar los $K$ con menor distancia
+    \item \textbf{Clasificación:} clase mayoritaria
+\end{enumerate}
+
+\vspace{0.3em}
+\textbf{Métricas de distancia:}
+\begin{itemize}
+    \item \textbf{Euclidiana:} $\sqrt{\sum (x_i - y_i)^2}$
+    \item \textbf{Manhattan:} $\sum |x_i - y_i|$
+    \item \textbf{Minkowski:} $(\sum |x_i - y_i|^q)^{1/q}$
+    \item \textbf{Coseno:} similitud angular
+\end{itemize}
+\end{frame}
+
+\begin{frame}{KNN --- Visualización}
+\begin{center}
+\includegraphics[width=0.43\textwidth]{../Creación/figuras/knn.png}\hfill
+\includegraphics[width=0.43\textwidth]{../Creación/figuras/knn2.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Elección de $K$ y Escalado}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\alert{$K$ pequeño ($K=1$):}
+\begin{itemize}
+    \item Alta varianza, sobreajuste
+    \item Sensible a ruido
+\end{itemize}
+
+\alert{$K$ grande ($K=n$):}
+\begin{itemize}
+    \item Alto sesgo, subajuste
+    \item Pierde detalle local
+\end{itemize}
+
+\vspace{0.3em}
+\textbf{Regla práctica:} probar $K$ impares con validación cruzada. Heurística: $K \approx \sqrt{n}$.
+
+\column{0.48\textwidth}
+\alert{Escalado necesario:} KNN es sensible a la escala. Variable con rango grande domina la distancia.
+
+\vspace{0.3em}
+\textbf{Soluciones:}
+\begin{itemize}
+    \item \textit{Z-score}: media 0, desv. 1
+    \item Min-Max: rango $[0,1]$
+\end{itemize}
+Hacer \alert{después} de dividir train/test.
+
+\vspace{0.3em}
+\alert{Maldición de la dimensionalidad:} a más dimensiones, el espacio se vuelve disperso y el concepto de vecino se diluye. KNN funciona bien con $p \lesssim 20$.
+\end{columns}
+\end{frame}
+
+\begin{frame}{KNN --- Ventajas, Desventajas y Aplicaciones}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\alert{Ventajas}
+\begin{itemize}
+    \item Simple e intuitivo
+    \item No asume distribución
+    \item Clasificación y regresión
+    \item Sin entrenamiento explícito
+\end{itemize}
+
+\column{0.48\textwidth}
+\alert{Desventajas}
+\begin{itemize}
+    \item Costoso en inferencia (escala lineal)
+    \item Sensible a ruido y escala
+    \item Depende críticamente de $K$
+    \item Maldición de la dimensionalidad
+\end{itemize}
+\end{columns}
+
+\vspace{0.3em}
+\textbf{Aplicaciones:} agricultura (inventarios satelitales), finanzas (calificación crediticia), medicina (predicción de riesgos, estimación de glucosa).
+\end{frame}
+
+% ======================================================================
+% COMPARACIÓN Y CIERRE
+% ======================================================================
+
+\section{Comparación}
+
+\begin{frame}{SVM, Naive Bayes y KNN --- Comparación}
+\begin{center}
+\small
+\begin{tabular}{p{2cm}p{3.2cm}p{3.2cm}p{3.2cm}}
+\toprule
+\textbf{Característica} & \textbf{SVM} & \textbf{Naive Bayes} & \textbf{KNN} \\
+\midrule
+Tipo & Paramétrico (kernel) & Paramétrico & No paramétrico \\
+Entrenamiento & Cuadrático a cúbico & Lineal & Constante (\textit{lazy}) \\
+Predicción & Rápida & Rápida & Lineal (lenta) \\
+Alta dimensión & Excelente & Excelente & Pobre \\
+Interpretabilidad & Baja (kernel) & Alta & Baja \\
+Datos grandes & Costoso & Excelente & Muy costoso \\
+Multiclase & One-vs-Rest & Nativo & Nativo \\
+%Probabilidades & \textit{Platt scaling} & Directas & Frecuencia relativa \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Resumen}
+\begin{itemize}
+    \item \alert{SVM}: hiperplano óptimo con margen máximo. Kernels para no linealidad. Robusta en alta dimensión.
+    \bigskip
+    \item \alert{Naive Bayes}: clasificador probabilístico con supuesto de independencia. Rápido y buen \textit{baseline}.
+    \bigskip
+    \item \alert{KNN}: clasificación por similitud. Simple, no paramétrico, pero costoso en inferencia y sensible a escala.
+    \bigskip
+    \item La elección depende del tamaño de datos, dimensionalidad e interpretabilidad requerida.
+\end{itemize}
+\end{frame}
+\end{document}
+
+\begin{frame}{Referencias}
+\small
+\begin{itemize}
+    \item Han, J., Pei, J., \& Tong, H. (2022). \textit{Data mining: Concepts and techniques} (4.\textsuperscript{a}~ed.). Morgan Kaufmann.
+    \item Shmueli, G., Bruce, P. C., Gedeck, P., \& Patel, N. R. (2020). \textit{Data mining for business analytics} (2.\textsuperscript{a}~ed.). Wiley.
+    \item Pérez, C. (2025). \textit{Modelo Máquina de Soporte Vectorial: (MSV)}. Universidad Andrés Bello.
+    \item Hossain, I. (2022). Support vector machine. \textit{ResearchGate}.
+    \item Jakkula, V. (2023). \textit{A tutorial on support vector machine}. Northeastern University.
+    \item Wickramasinghe, I. \& Kalutarage, H. (2021). Na\"ive Bayes: applications, variations and vulnerabilities. \textit{Soft Computing}, 25(3), 2277--2293.
+    \item GeeksforGeeks. (2025). \textit{K-Nearest Neighbor (KNN) Algorithm}.
+\end{itemize}
+\end{frame}
+
+\end{document}
