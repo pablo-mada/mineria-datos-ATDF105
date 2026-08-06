@@ -74,6 +74,14 @@ Semana_07/
 ├── Clase_07_beamer.pdf                  — Presentación clase (Beamer)
 ├── Clase_07_beamer.tex                  — Fuente LaTeX
 └── Notebook_5-Semana_07.ipynb           — K-Means y Clustering Jerárquico
+
+Semana_08/
+├── ATDF105_U4_T1.pdf                    — Contenido Unidad 4 (Métricas de evaluación)
+├── Clase_08_beamer.pdf                  — Presentación clase (Beamer)
+├── Clase_08_beamer.tex                  — Fuente LaTeX
+├── Notebook_6-Semana_08.ipynb           — Evaluación de métricas (original)
+├── Notebook_6-Semana_08_v2.0.ipynb      — Evaluación de métricas (v2.0, sin leakage, balanceado)
+└── PDF8_Evaluación de Métricas de Rendimiento de Algoritmos.pdf — Material PDF8
 ```
 
 ## Notebooks
@@ -85,6 +93,7 @@ Semana_07/
 | 05 | `Notebook_3-Semana_05` | PCA, Árboles de Decisión, Redes Neuronales — reducción de dimensionalidad y clasificación | AE2 |
 | 06 | `Notebook_4-Semana_06` | SVM, Naive Bayes, KNN — clasificación supervisada con kernels, probabilidades y vecindad | AE2 |
 | 07 | `Notebook_5-Semana_07` | K-Means y Clustering Jerárquico — segmentación no supervisada, codo, silueta, GAP | AE2 |
+| 08 | `Notebook_6-Semana_08` | Evaluación de métricas — clasificación, regresión, ROC/AUC, validación cruzada, estandarización | AE2 |
 
 ## Evaluaciones
 

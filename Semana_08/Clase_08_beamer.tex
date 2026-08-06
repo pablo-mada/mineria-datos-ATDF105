@@ -1,0 +1,457 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes,arrows}
+
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamersize{text margin left=1em, text margin right=1em}
+
+\definecolor{unabblue}{RGB}{0, 48, 87}
+\definecolor{unabgold}{RGB}{200, 155, 64}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{frametitle}{fg=white, bg=unabblue}
+\setbeamercolor{structure}{fg=unabblue}
+\setbeamercolor{section in head/foot}{bg=unabblue, fg=white}
+\setbeamercolor{author in head/foot}{bg=unabblue, fg=white}
+
+\logo{\includegraphics[height=0.8cm]{/Users/pablo/Desktop/UNAB/Mineria de Datos/Creación/uddo_logo_unab.png}}
+
+\title[Minería de Datos]{Minería de Datos}
+\subtitle{Métricas de Distancia, Rendimiento y Estandarización}
+\author[Pablo Madariaga]{Prof. Pablo Madariaga}
+\institute[UNAB]{Universidad Andrés Bello}
+\date{Semana 8 --- Unidad 4}
+
+\begin{document}
+
+\begin{frame}[plain]
+\maketitle
+\end{frame}
+
+\begin{frame}{Contenidos}
+\begin{itemize}
+    \item El rol de las métricas en el aprendizaje automático --- contexto
+    \item Métricas de Distancia --- Tema 2
+    \item Métricas de Rendimiento por tipo de modelo --- Tema 2
+    \item Estandarización de variables --- Tema 3
+\end{itemize}
+\end{frame}
+
+% ======================================================================
+% CONTEXTO
+% ======================================================================
+
+\section{Contexto}
+
+\begin{frame}{El Rol de las Métricas en el Aprendizaje Automático}
+En el corazón del aprendizaje automático está la capacidad de \alert{comparar}, \alert{agrupar} y \alert{clasificar} datos.
+
+\vspace{0.5em}
+Las \alert{métricas de distancia} cuantifican qué tan similares o distintos son dos elementos de un conjunto de datos.
+
+\vspace{0.5em}
+Permiten a los algoritmos \textbf{interpretar la estructura de la información}, facilitando:
+\begin{itemize}
+    \item \textbf{Clustering}: agrupar por similitud
+    \item \textbf{Clasificación basada en instancias} (k-NN): decisión por vecinos cercanos
+    \item \textbf{Reducción de dimensionalidad}: preservar distancias en un espacio menor
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Analítica de Diagnóstico}
+Según Maldonado, S. y Vairetti, C. (2022):
+
+\begin{quote}
+``Con la Analítica de Diagnóstico damos un paso hacia la \alert{automatización de decisiones} y la búsqueda de \alert{patrones complejos} en los datos, comprendiendo las relaciones existentes entre las variables de interés y clasificando (segmentando) datos en grupos o perfiles de clientes, esto se realiza con \alert{Técnicas de Clustering}'' (p.~107).
+\end{quote}
+
+\vspace{0.5em}
+Las métricas de distancia son la base de esas técnicas de segmentación.
+\end{frame}
+
+% ======================================================================
+% MÉTRICAS DE DISTANCIA
+% ======================================================================
+
+\section{Métricas de Distancia}
+
+\begin{frame}{Métricas de Distancia --- Definición}
+Las métricas de distancia cuantifican la \alert{similitud o disimilitud} entre dos puntos de datos en un espacio multidimensional.
+
+\vspace{0.5em}
+\textbf{La elección de la métrica adecuada es crucial}: impacta directamente en la \alert{calidad} y el \alert{rendimiento} de los modelos.
+
+\vspace{0.5em}
+Métricas populares:
+\begin{itemize}
+    \item \textbf{Euclidiana} (L2)
+    \item \textbf{Manhattan} (L1)
+    \item \textbf{Chebyshev}
+    \item Métricas de \textbf{similitud}, como la distancia \textbf{coseno}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Principales Métricas de Distancia}
+\begin{center}
+\small
+\begin{tabular}{p{3cm}p{5.5cm}p{3.5cm}}
+\toprule
+\textbf{Métrica} & \textbf{Fórmula} & \textbf{Característica} \\
+\midrule
+Euclidiana (L2) & $\sqrt{\sum_{i=1}^{n}(x_i - y_i)^2}$ & Espacios ``redondeados'', simple e interpretable \\
+\midrule
+Manhattan (L1) & $\sum_{i=1}^{n} |x_i - y_i|$ & Menos sensible a \textit{outliers} que L2 \\
+\midrule
+Chebyshev & $\max_i |x_i - y_i|$ & Diferencia máxima por dimensión \\
+\midrule
+Coseno & $\dfrac{x \cdot y}{\lVert x \rVert \lVert y \rVert}$ & Compara \textbf{dirección}; invariante a la escala global \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{¿Cuándo Usar Cada Métrica?}
+\begin{center}
+\small
+\begin{tabular}{p{5cm}p{4.5cm}p{4cm}}
+\toprule
+\textbf{Situación} & \textbf{Acción recomendada} & \textbf{¿Por qué?} \\
+\midrule
+Variables numéricas en distintas unidades & \alert{Estandarizar} antes de medir & Evita que una variable domine por su rango \\
+\midrule
+Datos continuos y ya normalizados & \alert{Euclidiana} & Simple e interpretable \\
+\midrule
+Alta dimensionalidad u \textit{outliers} & \alert{Manhattan} (L1) & Menos sensible a valores extremos \\
+\midrule
+Texto / TFIDF / embeddings & \alert{Coseno} & Compara dirección, invariante a escala \\
+\midrule
+Empate de rendimiento entre métricas & \alert{Elegir la más simple} & Menor costo y mejor interpretabilidad \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{k-NN: la Distancia en Acción}
+\begin{columns}[T]
+\column{0.45\textwidth}
+\textbf{k-Nearest Neighbors} clasifica una observación según la \alert{proximidad} a sus $k$ vecinos más cercanos.
+
+\vspace{0.5em}
+\begin{itemize}
+    \item Se calcula la distancia a todos los puntos
+    \item Se toman los $k$ más cercanos
+    \item La clase se decide por \alert{votación mayoritaria} de los vecinos
+\end{itemize}
+
+\vspace{0.5em}
+La métrica elegida define \alert{cómo se mide la similitud} y, con ello, la asignación de clases.
+
+\column{0.55\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  % Clase roja
+  \foreach \x/\y in {1/1, 2/1.3, 1.5/2, 3/1, 2.6/2.2, 3.5/1.8} {
+    \fill[red!80] (\x,\y) circle (3pt);
+  }
+  % Clase azul
+  \foreach \x/\y in {5.5/2.2, 6/1.2, 6.5/3, 7/2, 5/3.3, 7.5/2.8} {
+    \fill[blue!80] (\x,\y) circle (3pt);
+  }
+  % Punto de prueba
+  \fill[black] (4.6,2.4) circle (4pt);
+  % Circulo k=3
+  \draw[black, thick] (4.6,2.4) circle (1.05);
+  \node[below] at (4.6,1.15) {\scriptsize $k=3$};
+  \node[black] at (4.6,2.4) {\tiny $\times$};
+  \node[align=center] at (4.6,3.9) {\scriptsize observación\\[-0.2em]\scriptsize nueva};
+\end{tikzpicture}
+\end{center}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% MÉTRICAS DE RENDIMIENTO
+% ======================================================================
+
+\section{Métricas de Rendimiento}
+
+\begin{frame}{Buenas Prácticas en Aprendizaje Supervisado --- Clasificación}
+\begin{itemize}
+    \item \textbf{No usar solo la exactitud (accuracy)}, especialmente con datos \alert{desbalanceados}. Complementar con \textbf{precision, recall y F1-score}.
+    \item Usar la \alert{matriz de confusión} para ver el detalle de los errores por clase.
+    \item Emplear \alert{curvas ROC} y \alert{AUC} para comparar modelos en contextos binarios con clases desbalanceadas.
+    \item Considerar el \alert{costo de los errores}: se prioriza \textbf{recall} en problemas médicos donde los \alert{falsos negativos} son críticos.
+\end{itemize}
+
+\vspace{0.5em}
+\alert{Importante:} validar con \textbf{múltiples métricas}, no solo una, para tomar decisiones equilibradas.
+\end{frame}
+
+\begin{frame}{Buenas Prácticas --- Regresión}
+\begin{itemize}
+    \item Evaluar el error con \textbf{MAE}, \textbf{MSE} y \textbf{RMSE}, según el contexto del problema.
+    \item Usar \alert{$R^2$} como medida general del ajuste, \textbf{sin interpretarlo como absoluto} si los datos tienen alta variabilidad.
+    \item Comparar con \alert{errores relativos} cuando las salidas están en escalas distintas.
+    \item Visualizar \textbf{predicciones vs valores reales} para complementar el análisis cuantitativo.
+\end{itemize}
+
+\vspace{0.5em}
+\[
+\text{MAE} = \frac{1}{n}\sum |y_i - \hat{y}_i| \qquad
+\text{MSE} = \frac{1}{n}\sum (y_i - \hat{y}_i)^2 \qquad
+\text{RMSE} = \sqrt{\text{MSE}}
+\]
+\end{frame}
+
+\begin{frame}{Ejemplo de Evaluación de un Modelo de Regresión}
+\alert{Problema:} un modelo predice el \textbf{precio de una casa} (en miles de dólares).
+
+\begin{center}
+\small
+\begin{tabular}{cc}
+\toprule
+\textbf{Valor real} ($y$) & \textbf{Predicción} ($\hat{y}$) \\
+\midrule
+100 & 90 \\
+120 & 125 \\
+130 & 128 \\
+150 & 160 \\
+170 & 165 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3em}
+
+\begin{columns}[T]
+\column{0.5\textwidth}
+\alert{MAE}
+\[
+\text{MAE}=\frac{1}{n}\sum |y_i-\hat{y}_i|
+\]
+\[
+\frac{10+5+2+10+5}{5}=6.4
+\]
+\scriptsize En promedio, error de \textbf{6.4 mil dólares} por predicción.
+
+\column{0.5\textwidth}
+\alert{MSE}
+\[
+\text{MSE}=\frac{1}{n}\sum (y_i-\hat{y}_i)^2
+\]
+\[
+\frac{100+25+4+100+25}{5}=50.8
+\]
+\scriptsize Penaliza con mayor intensidad los errores grandes (los eleva al cuadrado).
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ejemplo de Regresión --- RMSE y $R^2$}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\alert{RMSE}
+\[
+\text{RMSE}=\sqrt{\text{MSE}}=\sqrt{50.8}\approx 7.13
+\]
+\scriptsize El error típico del modelo es de \textbf{7.13 mil dólares}, en la misma unidad que la variable objetivo.
+
+\vspace{0.8em}
+\alert{Coeficiente de determinación}
+\[
+R^2=1-\frac{\sum(y_i-\hat{y}_i)^2}{\sum(y_i-\bar{y})^2}
+\]
+\[
+R^2=1-\frac{254}{2920}\approx 0.913
+\]
+\scriptsize El modelo explica el \textbf{91.3\%} de la variabilidad observada en los precios.
+
+\column{0.5\textwidth}
+\alert{Resumen}
+\begin{center}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+\textbf{Métrica} & \textbf{Valor} & \textbf{Interpretación} \\
+\midrule
+MAE & 6.40 & Error promedio del modelo \\
+MSE & 50.80 & Penaliza errores grandes \\
+RMSE & 7.13 & Error típico (unidad original) \\
+$R^2$ & 0.913 & Explica 91.3\% de la variabilidad \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Buenas Prácticas --- Clustering}
+\begin{itemize}
+    \item \textbf{Coeficiente de Silhouette}: evalúa separación y cohesión cuando no hay etiquetas.
+    \item \textbf{Método del Codo (Elbow)}: determina el número óptimo de clusters.
+    \item \textbf{Inercia}: mide qué tan compactos son los clusters (suma de distancias internas).
+    \item Índices \textbf{Davies-Bouldin} o \textbf{Calinski-Harabasz}: medidas más equilibradas de separación y cohesión.
+    \item \alert{Visualizar} los clusters (PCA, t-SNE) para verificar que las separaciones tengan sentido.
+\end{itemize}
+
+\vspace{0.5em}
+\alert{Evitar:} forzar el número de clusters sin justificación; validar con distintos $k$ u otros parámetros.
+\end{frame}
+
+\begin{frame}{¿Qué Medir y con Qué?}
+\begin{center}
+\small
+\begin{tabular}{p{2.1cm}p{2.7cm}p{3.4cm}p{2.4cm}p{2.2cm}}
+\toprule
+\textbf{Tipo} & \textbf{¿Qué medir?} & \textbf{Métricas base} & \textbf{Visual de apoyo} & \textbf{Pitfall común} \\
+\midrule
+Clasificación & Aciertos / errores por clase & Accuracy (con cuidado), precision, recall, F1, ROC--AUC & Curva ROC, matriz de confusión & Confiarse solo del accuracy en datos desbalanceados \\
+\midrule
+Regresión & Magnitud del error & MAE, MSE, RMSE, $R^2$ (con cautela), errores relativos & Dispersión $\hat{y}$ vs $y$ & Interpretar $R^2$ como verdad absoluta \\
+\midrule
+Clustering & Cohesión y separación & Silhouette, inercia, Elbow, Davies-Bouldin, Calinski-Harabasz & Proyección 2D (PCA / t-SNE) & Fijar $k$ sin validar \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+% ======================================================================
+% ESTANDARIZACIÓN
+% ======================================================================
+
+\section{Estandarización}
+
+\begin{frame}{Estandarización --- ¿Por Qué Importa?}
+\begin{itemize}
+    \item La \alert{calidad de los datos} es tan importante como los modelos que los procesan.
+    \item La estandarización garantiza que las variables numéricas estén en \alert{escalas comparables}.
+    \item Muchos algoritmos funcionan mejor con características en escalas similares (\textbf{regresión logística, SVM, KNN, redes neuronales}).
+    \item Evita \alert{sesgos} provocados por diferencias de magnitud entre características.
+\end{itemize}
+
+\vspace{0.5em}
+Raschka, S. y Mirjalili, V. (2019): ``existen dos enfoques comunes para llevar diferentes características a la misma escala: \alert{normalización} y \alert{estandarización}'' (p.~125).
+\end{frame}
+
+\begin{frame}{Z-Score (Estandarización)}
+Transforma los valores para que la variable tenga \alert{media $\mu = 0$} y \alert{desviación estándar $\sigma = 1$}:
+
+\[
+z = \frac{x - \mu}{\sigma}
+\]
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Símbolo} & \textbf{Significado} \\
+\midrule
+$z$ & Z-score: cuántas desviaciones estándar está el valor de la media \\
+$x$ & Valor observado \\
+$\mu$ & Media de la variable \\
+$\sigma$ & Desviación estándar \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+    \item $z = 0$: valor en la media \quad $z > 0$: por encima \quad $z < 0$: por debajo
+    \item La magnitud de $z$ indica cuántas desviaciones estándar de diferencia hay
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Min-Max (Normalización)}
+Reescala los valores a un \alert{rango fijo}, normalmente $[0, 1]$:
+
+\[
+x' = \frac{x - \min(x)}{\max(x) - \min(x)}
+\]
+
+\begin{itemize}
+    \item Preserva la \textbf{forma} de la distribución original
+    \item Útil cuando se requiere una \alert{escala fija entre 0 y 1}
+    \item \alert{Sensible a outliers}: un valor extremo comprime el resto al rango
+\end{itemize}
+
+\vspace{0.5em}
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Símbolo} & \textbf{Significado} \\
+\midrule
+$x$ & Valor original \\
+$\min(x)$, $\max(x)$ & Mínimo y máximo de la variable \\
+$x'$ & Valor normalizado en $[0, 1]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Robust Scaling (Escalado Robusto)}
+Centra los datos en la \alert{mediana} y los escala con el \alert{rango intercuartílico}:
+
+\[
+x' = \frac{x - \text{mediana}(x)}{\text{IQR}(x)} \qquad \text{IQR} = Q_3 - Q_1
+\]
+
+\begin{itemize}
+    \item Reduce el efecto de los \alert{outliers}
+    \item Ideal si hay \alert{valores atípicos fuertes}
+    \item \textbf{No asume distribución normal}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{¿Cuál Técnica Usar?}
+\begin{center}
+\small
+\begin{tabular}{p{4.5cm}p{3cm}p{6cm}}
+\toprule
+\textbf{Técnica} & \textbf{Resultado} & \textbf{Cuándo usar} \\
+\midrule
+Z-score & Media 0, desviación 1 & Datos aproximadamente \textbf{normales} \\
+\midrule
+Min-Max & Rango $[0, 1]$ & Se requiere \textbf{escala fija entre 0 y 1} \\
+\midrule
+Robust Scaling & Centrado en mediana, escala con IQR & Minimizar el impacto de \textbf{valores atípicos} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.5em}
+\alert{Regla de oro:} estandarizar \textbf{antes} de calcular distancias evita que una variable domine por su rango.
+\end{frame}
+
+% ======================================================================
+% CIERRE
+% ======================================================================
+
+\section{Cierre}
+
+\begin{frame}{Resumen}
+\begin{itemize}
+    \item Las \alert{métricas de distancia} cuantifican la similitud entre puntos: Euclidiana, Manhattan, Chebyshev y coseno, según la naturaleza y escala de los datos.
+    \bigskip
+    \item \alert{Estandarizar antes de medir}: evita que una variable domine por su magnitud.
+    \bigskip
+    \item La \alert{métrica de rendimiento} depende del tipo de modelo: clasificación (accuracy con cuidado, precision, recall, F1, ROC--AUC), regresión (MAE, MSE, RMSE, $R^2$) y clustering (Silhouette, inercia, Elbow).
+    \bigskip
+    \item \alert{Validar con múltiples métricas}: cada una penaliza los errores de forma distinta.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Referencias Bibliográficas}
+\begin{itemize}
+    \item Maldonado, S., y Vairetti, C. (2022). \textit{Analytics y Big Data: Ciencia de los datos aplicada al mundo de los negocios}. Canopus Editorial Digital S.A.
+    \bigskip
+    \item Raschka, S., y Mirjalili, V. (2019). \textit{Python machine learning: Machine learning and deep learning with Python, scikit-learn, and TensorFlow 2} (3rd ed.). Packt Publishing.
+\end{itemize}
+\end{frame}
+
+\end{document}
