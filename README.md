@@ -82,6 +82,13 @@ Semana_08/
 ├── Notebook_6-Semana_08.ipynb           — Evaluación de métricas (original)
 ├── Notebook_6-Semana_08_v2.0.ipynb      — Evaluación de métricas (v2.0, sin leakage, balanceado)
 └── PDF8_Evaluación de Métricas de Rendimiento de Algoritmos.pdf — Material PDF8
+
+Semana_09/
+├── ATDF105_U4_T2.pdf                    — Contenido Unidad 4 (Métricas de distancia)
+├── ATDF105_U4_T3.pdf                    — Contenido Unidad 4 (Estandarización)
+├── Clase_09_beamer.pdf                  — Storytelling Pima Indians Diabetes (Beamer)
+├── Clase_09_beamer.tex                  — Fuente LaTeX
+└── PDF9_Storytelling de los Datos - Ejemplo de Insight de Proyecto.pdf — Material PDF9
 ```
 
 ## Notebooks

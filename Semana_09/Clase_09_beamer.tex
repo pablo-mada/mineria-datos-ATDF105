@@ -1,0 +1,267 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes,arrows}
+
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamersize{text margin left=1em, text margin right=1em}
+
+\definecolor{unabblue}{RGB}{0, 48, 87}
+\definecolor{unabgold}{RGB}{200, 155, 64}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{frametitle}{fg=white, bg=unabblue}
+\setbeamercolor{structure}{fg=unabblue}
+\setbeamercolor{section in head/foot}{bg=unabblue, fg=white}
+\setbeamercolor{author in head/foot}{bg=unabblue, fg=white}
+
+\logo{\includegraphics[height=0.8cm]{/Users/pablo/Desktop/UNAB/Mineria de Datos/Creación/uddo_logo_unab.png}}
+
+\title[Minería de Datos]{Minería de Datos}
+\subtitle{Storytelling: Pima Indians Diabetes \\ Evaluación de Modelos de Clasificación}
+\author[Pablo Madariaga]{Prof. Pablo Madariaga}
+\institute[UNAB]{Universidad Andrés Bello}
+\date{Semana 9 --- Unidad 4}
+
+\begin{document}
+
+\begin{frame}[plain]
+\maketitle
+\end{frame}
+
+\begin{frame}{Contenidos}
+\begin{itemize}
+    \item Historia del dataset Pima Indians Diabetes
+    \item Proceso de análisis y correcciones metodológicas
+    \item Resultados: tabla de métricas, matrices de confusión, ROC
+    \item Interpretación clínica y relevancia
+    \item Hipótesis y conclusión final
+\end{itemize}
+\end{frame}
+
+% ======================================================================
+% HISTORIA DEL DATASET
+% ======================================================================
+
+\section{Historia del Dataset}
+
+\begin{frame}{Origen del Dataset}
+\begin{itemize}
+    \item Desarrollado por el \alert{National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK)} de Estados Unidos.
+    \item Contiene información clínica de \textbf{768 mujeres mayores de 21 años} pertenecientes a la tribu \textbf{Pima}, una población indígena del sur de Arizona con \alert{alta prevalencia de diabetes tipo 2}.
+    \item El propósito original: desarrollar modelos predictivos para \textbf{diagnóstico temprano} de diabetes, facilitando la identificación de factores clínicos asociados a la enfermedad en esta población.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Variables del Estudio}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\alert{Variables predictoras (8)}
+\begin{itemize}
+    \item Número de embarazos
+    \item Concentración de glucosa en sangre
+    \item Presión arterial diastólica
+    \item Grosor del pliegue cutáneo del tríceps
+    \item Nivel de insulina en suero
+    \item Índice de masa corporal (IMC)
+    \item Función de pedigrí diabético
+    \item Edad
+\end{itemize}
+
+\column{0.40\textwidth}
+\alert{Variable objetivo}
+\begin{itemize}
+    \item \textbf{Diabetes} (binaria)
+    \item \texttt{pos} = diabética (35\,\%)
+    \item \texttt{neg} = no diabética (65\,\%)
+\end{itemize}
+
+\vspace{1em}
+\alert{Desafío:} clases \textbf{desbalanceadas} (500 sanas vs 268 diabéticas).
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% PROCESO DE ANÁLISIS
+% ======================================================================
+
+\section{Proceso de Análisis}
+
+\begin{frame}{Flujo de Trabajo}
+\begin{enumerate}
+    \item \textbf{Análisis exploratorio (EDA)}: comprender la distribución de variables y detectar valores anómalos (ceros sin sentido fisiológico en glucosa, insulina, IMC, etc.).
+    \item \textbf{Preprocesamiento sin fuga}: imputación de ceros con mediana de entrenamiento + estandarización Z-score, todo ajustado solo sobre el conjunto de entrenamiento.
+    \item \textbf{División estratificada}: 80\,\% entrenamiento (614), 20\,\% prueba (154), antes de cualquier preprocesamiento.
+    \item \textbf{Validación cruzada}: 10 pliegues estratificados para estimación robusta y selección de hiperparámetros.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Modelos y Correcciones Metodológicas}
+Se entrenaron \textbf{6 algoritmos} con \alert{búsqueda de hiperparámetros} (GridSearchCV) y \alert{balanceo de clases}:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{p{4cm}p{5cm}}
+\toprule
+\textbf{Modelo} & \textbf{Correcciones aplicadas} \\
+\midrule
+Regresión Logística & \texttt{class\_weight='balanced'}, C ajustado por CV \\
+Árbol de Decisión & \texttt{class\_weight='balanced'}, profundidad limitada (max\_depth=3) \\
+Naive Bayes & Sin cambio (no tiene hiperparámetros relevantes) \\
+SVM (kernel radial) & \texttt{class\_weight='balanced'}, C y $\gamma$ ajustados por CV \\
+KNN & $k$ ajustado por CV ($k=9$) \\
+Red Neuronal (MLP) & Capas ocultas y $\alpha$ ajustados por CV \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.1em}
+\small Objetivo: evitar sobreajuste (Árbol), mejorar sensibilidad (balanceo) y seleccionar hiperparámetros de forma objetiva.
+\end{frame}
+
+% ======================================================================
+% RESULTADOS
+% ======================================================================
+
+\section{Resultados}
+
+\begin{frame}{Tabla de Métricas (conjunto de prueba)}
+\begin{center}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Modelo} & \textbf{Acc.} & \textbf{Sens.} & \textbf{Esp.} & \textbf{F1} & \textbf{AUC} & \textbf{Tiempo} \\
+\midrule
+DecisionTree & 0.675 & \textbf{0.833} & 0.59 & 0.643 & 0.762 & 0.67\,s \\
+SVM & \textbf{0.740} & 0.722 & 0.75 & \textbf{0.661} & 0.810 & 4.32\,s \\
+Logistic & 0.734 & 0.704 & 0.75 & 0.650 & \textbf{0.813} & 0.60\,s \\
+NN & 0.727 & 0.648 & 0.77 & 0.625 & 0.808 & 16.28\,s \\
+NaiveBayes & 0.701 & 0.630 & 0.74 & 0.596 & 0.765 & 0.06\,s \\
+KNN & \textbf{0.740} & 0.611 & \textbf{0.81} & 0.623 & 0.795 & 0.15\,s \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.4em}
+\small Con \texttt{class\_weight='balanced'} la sensibilidad mejoró notablemente: Árbol 0.481$\rightarrow$0.833, SVM 0.463$\rightarrow$0.722, Logística 0.500$\rightarrow$0.704.
+\end{frame}
+
+\begin{frame}{Matrices de Confusión}
+\begin{center}
+\includegraphics[width=0.67\textwidth]{../Creación/figuras/cm.png}
+\end{center}
+
+\vspace{0.3em}
+\scriptsize En las matrices: \textbf{Sano (neg)} = no diabética, \textbf{Diabético (pos)} = diabética. VP = acierto en diabéticas, FN = diabética no detectada (error más costoso).
+\end{frame}
+
+\begin{frame}{Accuracy y Curvas ROC}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\centering
+\alert{Accuracy por modelo}\\[0.3em]
+\includegraphics[width=\textwidth]{../Creación/figuras/acc.png}
+
+\column{0.48\textwidth}
+\centering
+\alert{Curvas ROC}\\[0.3em]
+\includegraphics[width=\textwidth]{../Creación/figuras/roc.png}
+\end{columns}
+
+\vspace{0.3em}
+\footnotesize AUC: Logística (0.813), SVM (0.810), Red Neuronal (0.808), KNN (0.795), Naive Bayes (0.765), Árbol (0.762). Todos sobre 0.75.
+\end{frame}
+
+\begin{frame}{Ajuste del Umbral de Decisión}
+La probabilidad se convierte en clase con un umbral (por defecto 0.5). \alert{Bajar el umbral mejora la sensibilidad} (más detección de diabéticas) a costa de más falsos positivos.
+
+\begin{center}
+\small
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Umbral} & \textbf{Sensibilidad} & \textbf{Especificidad} & \textbf{VP} & \textbf{FN} \\
+\midrule
+0.3 & \textbf{0.889} & 0.60 & 48 & \textbf{6} \\
+0.4 & 0.833 & 0.66 & 45 & 9 \\
+0.5 & 0.704 & 0.75 & 38 & 16 \\
+0.6 & 0.574 & 0.79 & 31 & 23 \\
+0.7 & 0.481 & \textbf{0.84} & 26 & 28 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3em}
+\footnotesize La elección del umbral es una decisión \textbf{clínica}, no técnica: en detección de diabetes el FN es el error más costoso.
+\end{frame}
+
+% ======================================================================
+% INTERPRETACIÓN CLÍNICA
+% ======================================================================
+
+\section{Interpretación Clínica}
+
+\begin{frame}{Lectura de los Resultados}
+\begin{itemize}
+    \item La \alert{Regresión Logística} ofrece el mejor equilibrio global: Accuracy 0.734, AUC 0.813, buena especificidad (0.75) y sensibilidad (0.704). Es además el modelo más \textbf{interpretable}, ideal para entornos médicos donde la transparencia es esencial.
+    \bigskip
+    \item \textbf{SVM} logra el mejor F1 (0.661) y Accuracy (0.740), con AUC cercano a la Logística (0.810). Es la mejor alternativa cuando la exactitud general es prioritaria.
+    \bigskip
+    \item El \textbf{Árbol de Decisión} es el más sensible (0.833), detecta más diabéticas, pero genera muchos falsos positivos (especificidad 0.59).
+    \bigskip
+    \item \textbf{Naive Bayes} y \textbf{Red Neuronal} son opciones viables en \textbf{tamizajes preventivos}, donde maximizar la detección de casos diabéticos es prioritario, aunque tengan más falsas alarmas.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Relación con la Hipótesis}
+El estudio se planteó la siguiente hipótesis:
+
+\vspace{0.5em}
+\begin{block}{Hipótesis nula ($H_0$)}
+No existe una relación estadísticamente significativa entre las variables clínicas (glucosa, presión, insulina, IMC, edad, etc.) y la presencia de diabetes.
+\end{block}
+
+\vspace{0.3em}
+\begin{block}{Hipótesis alternativa ($H_1$)}
+Las características fisiológicas influyen de forma medible en la probabilidad de padecer diabetes.
+\end{block}
+
+\vspace{0.5em}
+\textbf{Conclusión:} los modelos alcanzan AUC entre 0.762 y 0.813, todos sobre el umbral de 0.75 que indica capacidad discriminante aceptable. Se \alert{rechaza $H_0$} y se \textbf{acepta $H_1$}: las variables clínicas sí explican la presencia de diabetes.
+\end{frame}
+
+% ======================================================================
+% CONCLUSIÓN
+% ======================================================================
+
+\section{Conclusión}
+
+\begin{frame}{Conclusión Final}
+\begin{itemize}
+    \item El estudio confirma que, mediante la aplicación de técnicas de minería de datos, es posible desarrollar modelos predictivos \textbf{confiables y eficientes} para el diagnóstico de diabetes.
+    \bigskip
+    \item La \alert{Regresión Logística} se posiciona como la mejor alternativa, combinando \textbf{precisión} (Accuracy 0.734), \textbf{capacidad discriminante} (AUC 0.813), \textbf{interpretabilidad} y \textbf{rapidez} de entrenamiento y predicción.
+    \bigskip
+    \item \textbf{Naive Bayes} y la \textbf{Red Neuronal} ofrecen un mayor poder de detección de casos positivos; su uso es preferible en \textbf{estrategias de detección temprana} (tamizajes), aceptando más falsos positivos.
+    \bigskip
+    \item El \alert{balanceo de clases} y el \alert{ajuste de umbral} son herramientas clave para adaptar el modelo al costo real de cada error en el contexto clínico.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reflexión Final}
+\begin{itemize}
+    \item El dataset \textbf{Pima Indians Diabetes}, pese a sus limitaciones poblacionales (mujeres de una sola etnia, datos de los años 1990), sigue siendo un \alert{referente educativo y científico} para el estudio de enfermedades crónicas mediante aprendizaje automático.
+    \bigskip
+    \item Los resultados demuestran que variables clínicas básicas (como glucosa, IMC e insulina) poseen \textbf{poder predictivo suficiente} para construir modelos de apoyo al diagnóstico.
+    \bigskip
+    \item Este tipo de investigaciones \textbf{no busca reemplazar la evaluación médica}, sino \textbf{complementarla} con herramientas predictivas basadas en datos, promoviendo una medicina más \textbf{preventiva}, \textbf{accesible} y \textbf{personalizada}.
+\end{itemize}
+\end{frame}
+
+\end{document}
