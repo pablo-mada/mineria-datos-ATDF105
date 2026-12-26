@@ -72,12 +72,6 @@
   keepspaces=true,showstringspaces=false,breaklines=true,frame=single,framesep=5pt,rulecolor=\color{unabblue},
   xleftmargin=6pt,xrightmargin=6pt,inputencoding=utf8,extendedchars=true}
 
-% Las notas del docente están en Clase_02_notas.tex, un archivo local que no se publica.
-% Si ese archivo no existe, la presentación compila igual, sin notas.
-\IfFileExists{Clase_02_notas.tex}{\input{Clase_02_notas.tex}}{}
-\newcommand{\notadocente}[1]{\ifcsname notadoc#1\endcsname\note{\csname notadoc#1\endcsname}\fi}
-% Para verlas en el PDF, quita el % de la línea siguiente y compila de nuevo:
-%\setbeameroption{show notes}
 
 \title[Minería de Datos]{Minería de Datos}
 \subtitle{Clase 2: del problema al método \\ Tipos de investigación y diseño metodológico}
@@ -91,7 +85,6 @@
 % ---------- Lámina 1 ----------
 \begin{frame}[plain,c]
 \maketitle
-\notadocente{1}
 \end{frame}
 
 % ---------- Lámina 2 ----------
@@ -123,7 +116,6 @@
 \rojo{En Rapid S.A.:} ¿cómo averiguamos por qué los tiempos de entrega subieron 25~\%?
 \end{texto}
 \mensaje{Una buena pregunta necesita un método capaz de responderla.}
-\notadocente{2}
 \end{frame}
 
 % ---------- Lámina 3 ----------
@@ -166,7 +158,6 @@ variables, indicadores, muestra e instrumentos.
 \end{tarjeta}
 \end{columns}
 \mensaje{Producto de la semana: el diseño metodológico preliminar de tu proyecto.}
-\notadocente{3}
 \end{frame}
 
 % ---------- Lámina 4 ----------
@@ -198,7 +189,6 @@ variables, indicadores, muestra e instrumentos.
 \end{tarjeta}
 \end{columns}
 \mensaje{El método se decide antes de analizar, no después de ver los resultados.}
-\notadocente{4}
 \end{frame}
 
 % ---------- Lámina 5 ----------
@@ -214,7 +204,6 @@ variables, indicadores, muestra e instrumentos.
 \dest{Explicativo} & Se quiere probar una causa & ¿Cambiar la asignación de rutas reduce el tiempo? \\
 \end{tabla}
 \mensaje{Describir, relacionar y explicar son metas distintas y piden datos distintos.}
-\notadocente{5}
 \end{frame}
 
 % ---------- Lámina 6 ----------
@@ -227,7 +216,6 @@ variables, indicadores, muestra e instrumentos.
     \item Medir el consumo energético de cada línea de producción.
 \end{enumerate}
 \mensaje{En parejas, 4 minutos: exploratorio, descriptivo, correlacional o explicativo.}
-\notadocente{6}
 \end{frame}
 
 % ---------- Lámina 7 ----------
@@ -244,7 +232,6 @@ variables, indicadores, muestra e instrumentos.
 \dest{5. Consumo por línea} & Descriptivo & Mide sin relacionar variables \\
 \end{tabla}
 \mensaje{Para hablar de causas hay que intervenir o controlar otras explicaciones.}
-\notadocente{7}
 \end{frame}
 
 % ---------- Lámina 8 ----------
@@ -290,7 +277,6 @@ Basada en la evidencia
 \rojo{Límite:} muestra cuánto y dónde ocurre, pero no siempre explica el porqué.
 \end{texto}
 \mensaje{Ejemplos: control de calidad, optimización, evaluación de desempeño.}
-\notadocente{8}
 \end{frame}
 
 % ---------- Lámina 9 ----------
@@ -318,7 +304,6 @@ Basada en la evidencia
 \end{tarjeta}
 \end{columns}
 \mensaje{En Rapid S.A.: entrevistar a conductores para saber por qué evitan ciertas rutas.}
-\notadocente{9}
 \end{frame}
 
 % ---------- Lámina 10 ----------
@@ -337,7 +322,6 @@ Basada en la evidencia
 \dest{Análisis} & Estadístico & Interpretativo \\
 \end{tabla}
 \mensaje{No hay un enfoque mejor: hay uno más adecuado para cada pregunta.}
-\notadocente{10}
 \end{frame}
 
 % ---------- Lámina 11 ----------
@@ -362,7 +346,6 @@ Rapid S.A.: se analizan los tiempos mientras se encuesta y entrevista a los clie
 \rojo{Exige:} más tiempo, más habilidades y un plan para integrar resultados.
 \end{texto}
 \mensaje{Un estudio es mixto cuando integra los resultados, no solo si usa dos técnicas.}
-\notadocente{11}
 \end{frame}
 
 % ---------- Lámina 12 ----------
@@ -382,7 +365,6 @@ Rapid S.A.: se analizan los tiempos mientras se encuesta y entrevista a los clie
 \rojo{Tu turno:} ubica la pregunta de tu proyecto y justifica en una línea.
 \end{texto}
 \mensaje{Primero la pregunta, después el enfoque y al final la técnica.}
-\notadocente{12}
 \end{frame}
 
 % ---------- Lámina 13 ----------
@@ -401,7 +383,6 @@ Rapid S.A.: se analizan los tiempos mientras se encuesta y entrevista a los clie
 \dest{Resguardo} & Confidencialidad y uso ético de los datos \\
 \end{tabla}
 \mensaje{Esta ficha es el modelo para resumir el diseño de tu proyecto.}
-\notadocente{13}
 \end{frame}
 
 % ---------- Lámina 14 ----------
@@ -438,7 +419,6 @@ Hay horas malas & Las horas con más pedidos tienen mayor tiempo promedio de ent
 El tráfico es un problema & Las rutas con alta congestión registran más incidencias \\
 \end{tabla}
 \mensaje{Prueba rápida: ¿qué resultado me haría reconocer que estaba equivocado?}
-\notadocente{14}
 \end{frame}
 
 % ---------- Lámina 15 ----------
@@ -464,7 +444,6 @@ A mayor distancia, mayor tiempo de entrega.
 \end{itemize}
 \end{texto}
 \mensaje{Partimos suponiendo que no hay relación y pedimos evidencia para cambiar de idea.}
-\notadocente{15}
 \end{frame}
 
 % ---------- Lámina 16 ----------
@@ -480,7 +459,6 @@ A mayor distancia, mayor tiempo de entrega.
 \dest{Congestión (independiente)} & Nivel de tráfico en la ruta & Índice de 0 a 10 & Reporte de tráfico \\
 \end{tabla}
 \mensaje{Si dos personas medirían distinto, la definición todavía no está lista.}
-\notadocente{16}
 \end{frame}
 
 % ---------- Lámina 17 ----------
@@ -507,7 +485,6 @@ Mide lo que realmente quieres medir.
 \dest{Encuestas} & Conocer opiniones de muchas personas & Preguntas que inducen la respuesta \\
 \end{tabla}
 \mensaje{Un cronómetro que siempre marca 5 minutos de más es confiable, pero no válido.}
-\notadocente{17}
 \end{frame}
 
 % ---------- Lámina 18 ----------
@@ -540,7 +517,6 @@ nodes near coords, axis y line=none, point meta=explicit symbolic, every node ne
 \end{texto}
 \end{columns}
 \mensaje{Una muestra grande pero sesgada sigue siendo una mala muestra.}
-\notadocente{18}
 \end{frame}
 
 % ---------- Lámina 19 ----------
@@ -573,7 +549,6 @@ Que la distancia sea la única causa.\\[2pt]
 \end{texto}
 \end{columns}
 \mensaje{Un estudio correlacional encuentra pistas; la causa necesita otro diseño.}
-\notadocente{19}
 \end{frame}
 
 % ---------- Lámina 20 ----------
@@ -590,7 +565,6 @@ Que la distancia sea la única causa.\\[2pt]
 \dest{Independientes} & Distancia, tráfico vial y pedidos por hora \\
 \end{tabla}
 \mensaje{Hay dos incoherencias. En grupos, 5 minutos: ¿cuáles son y cómo las corrigen?}
-\notadocente{20}
 \end{frame}
 
 % ---------- Lámina 21 ----------
@@ -612,7 +586,6 @@ Cambiar ``se explican por'' por ``se relacionan con'', o probar la nueva asignac
 \end{tarjeta}
 \end{columns}
 \mensaje{Todo lo que aparece en la hipótesis debe tener una variable que lo mida.}
-\notadocente{21}
 \end{frame}
 
 % ---------- Lámina 22 ----------
@@ -638,7 +611,6 @@ Cambiar ``se explican por'' por ``se relacionan con'', o probar la nueva asignac
 \end{tarjeta}
 \end{columns}
 \mensaje{Usen la ficha de Rapid S.A. como plantilla para resumir sus decisiones.}
-\notadocente{22}
 \end{frame}
 
 % ---------- Lámina 23 ----------
@@ -655,7 +627,6 @@ Cambiar ``se explican por'' por ``se relacionan con'', o probar la nueva asignac
 \dest{Fuentes y muestra} & ¿Los datos existen, hay permiso y representan a la población? \\
 \end{tabla}
 \mensaje{Un buen diseño se lee de corrido: una decisión lleva a la siguiente.}
-\notadocente{23}
 \end{frame}
 
 % ---------- Lámina 24 ----------
@@ -694,7 +665,6 @@ print(df.corr().round(2))
 \rojo{Para comentar:} ¿bastan seis entregas para sacar una conclusión?
 \end{texto}
 \mensaje{Antes de la semana~3: instala R y RStudio, o Python y VS Code (guía PDF2).}
-\notadocente{24}
 \end{frame}
 
 % ---------- Lámina 25 ----------
@@ -721,7 +691,6 @@ print(df.corr().round(2))
 \end{tarjeta}
 \end{columns}
 \mensaje{Próxima semana: análisis de datos cuantitativos y Control 1 (individual).}
-\notadocente{25}
 \end{frame}
 
 % ---------- Lámina 26 ----------
@@ -736,7 +705,6 @@ Universidad Andrés Bello. Tema 2: Tipos de investigación, cuantitativa y cuali
 \dest{Para esta semana}\\[2pt]
 Lee el Tema 2 y revisa el ejemplo de Rapid S.A. con las correcciones vistas en clases.
 \end{tarjeta}
-\notadocente{26}
 \end{frame}
 
 \end{document}

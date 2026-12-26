@@ -72,12 +72,6 @@
   keepspaces=true,showstringspaces=false,breaklines=true,frame=single,framesep=5pt,rulecolor=\color{unabblue},
   xleftmargin=6pt,xrightmargin=6pt,inputencoding=utf8,extendedchars=true}
 
-% Las notas del docente están en Clase_01_notas.tex, un archivo local que no se publica.
-% Si ese archivo no existe, la presentación compila igual, sin notas.
-\IfFileExists{Clase_01_notas.tex}{\input{Clase_01_notas.tex}}{}
-\newcommand{\notadocente}[1]{\ifcsname notadoc#1\endcsname\note{\csname notadoc#1\endcsname}\fi}
-% Para verlas en el PDF, quita el % de la línea siguiente y compila de nuevo:
-%\setbeameroption{show notes}
 
 \title[Minería de Datos]{Minería de Datos}
 \subtitle{Clase 1: del problema a la pregunta \\ Formulación de una investigación para proyectos de minería de datos}
@@ -91,7 +85,6 @@
 % ---------- Lámina 1 ----------
 \begin{frame}[plain,c]
 \maketitle
-\notadocente{1}
 \end{frame}
 
 % ---------- Lámina 2 ----------
@@ -122,7 +115,6 @@ durante los últimos tres meses
 \end{texto}
 \end{columns}
 \mensaje{Antes de buscar un modelo hay que formular bien el problema.}
-\notadocente{2}
 \end{frame}
 
 % ---------- Lámina 3 ----------
@@ -165,7 +157,6 @@ un objetivo general y objetivos específicos coherentes.
 \end{tarjeta}
 \end{columns}
 \mensaje{Producto de la semana: el problema delimitado de tu proyecto grupal.}
-\notadocente{3}
 \end{frame}
 
 % ---------- Lámina 4 ----------
@@ -215,7 +206,6 @@ Semana~13: examen final
 \begin{texto}
 \rojo{Hoy:} Unidad I, formulación de una investigación.
 \end{texto}
-\notadocente{4}
 \end{frame}
 
 % ---------- Lámina 5 ----------
@@ -246,7 +236,6 @@ examen final
 \nota{En grupo: limpieza de datos, caso organizacional y Solemne~2.}
 \end{texto}
 \end{columns}
-\notadocente{5}
 \end{frame}
 
 % ---------- Lámina 6 ----------
@@ -266,7 +255,6 @@ examen final
 \dest{Asociación} & ¿Qué ocurre junto? & ¿Qué condiciones suelen aparecer con los retrasos? \\
 \end{tabla}
 \mensaje{La pregunta define la tarea, y la tarea define los modelos posibles.}
-\notadocente{6}
 \end{frame}
 
 % ---------- Lámina 7 ----------
@@ -313,7 +301,6 @@ Usar el resultado para decidir\\[2pt]
 \end{tarjeta}
 \end{columns}
 \mensaje{Es un ciclo: lo que muestran los datos puede obligar a reformular la pregunta.}
-\notadocente{7}
 \end{frame}
 
 % ---------- Lámina 8 ----------
@@ -333,7 +320,6 @@ La investigación es un proceso sistemático, empírico y crítico para estudiar
 \dest{Reproducible} & Otra persona puede repetirla & Notebook ordenado, con datos y versiones claras \\
 \end{tabla}
 \mensaje{``Me parece que es el tráfico'' es una intuición. Hay que ponerla a prueba.}
-\notadocente{8}
 \end{frame}
 
 % ---------- Lámina 9 ----------
@@ -376,7 +362,6 @@ Minutos, distancia, zona, hora y pedidos
 \end{itemize}
 \end{texto}
 \mensaje{Si no puedes nombrar las variables, el problema aún es muy general.}
-\notadocente{9}
 \end{frame}
 
 % ---------- Lámina 10 ----------
@@ -393,7 +378,6 @@ Minutos, distancia, zona, hora y pedidos
 \dest{Vacíos de conocimiento} & ¿Qué falta saber del problema? & No se sabe si pesa más la ruta, la zona o la carga \\
 \end{tabla}
 \mensaje{Los cinco deben contar la misma historia: si cambia uno, revisa los demás.}
-\notadocente{10}
 \end{frame}
 
 % ---------- Lámina 11 ----------
@@ -434,7 +418,6 @@ Los clientes están molestos & ¿Qué grupos de clientes concentran los reclamos
 \end{tarjeta}
 \end{columns}
 \mensaje{Una buena pregunta dice qué, en quién, cuándo y con qué datos.}
-\notadocente{11}
 \end{frame}
 
 % ---------- Lámina 12 ----------
@@ -455,7 +438,6 @@ Los clientes están molestos & ¿Qué grupos de clientes concentran los reclamos
 \rojo{Para pensar:} ¿qué variable importante falta en esta tabla?
 \end{texto}
 \mensaje{Objetivo: lo que quiero explicar. Predictoras: lo que podría explicarlo.}
-\notadocente{12}
 \end{frame}
 
 % ---------- Lámina 13 ----------
@@ -476,7 +458,6 @@ Rapid S.A. entrega esta muestra para estudiar los tiempos actuales en todo Chile
 \dest{1005} & 14-08-2019 & Santiago & 5,8 & 44 \\
 \end{tabla}
 \mensaje{Pista: uno de los problemas no se ve en ninguna celda.}
-\notadocente{13}
 \end{frame}
 
 % ---------- Lámina 14 ----------
@@ -493,7 +474,6 @@ Rapid S.A. entrega esta muestra para estudiar los tiempos actuales en todo Chile
 \dest{Representatividad} & ¿Refleja a toda la población? & Solo hay comunas de Santiago, no de todo Chile \\
 \end{tabla}
 \mensaje{Un modelo entrenado con datos deficientes aprende esos mismos errores.}
-\notadocente{14}
 \end{frame}
 
 % ---------- Lámina 15 ----------
@@ -510,7 +490,6 @@ Rapid S.A. entrega esta muestra para estudiar los tiempos actuales en todo Chile
 \dest{Equipo} & ¿Sabemos o podemos aprenderlo? & Nadie conoce el área del problema \\
 \end{tabla}
 \mensaje{Si falla la viabilidad, acota el problema antes de cambiar de tema.}
-\notadocente{15}
 \end{frame}
 
 % ---------- Lámina 16 ----------
@@ -545,7 +524,6 @@ Rapid S.A.: evidencia sobre factores de retraso urbano
 \end{tarjeta}
 \end{columns}
 \mensaje{Escribe a quién beneficia y qué decisión podrá tomar con el resultado.}
-\notadocente{16}
 \end{frame}
 
 % ---------- Lámina 17 ----------
@@ -563,7 +541,6 @@ Rapid S.A.: evidencia sobre factores de retraso urbano
 \rojo{Cuidado:} que dos variables se muevan juntas no prueba que una cause la otra.
 \end{texto}
 \mensaje{Una hipótesis útil es la que los datos podrían contradecir.}
-\notadocente{17}
 \end{frame}
 
 % ---------- Lámina 18 ----------
@@ -594,7 +571,6 @@ Usar redes neuronales & Comparar modelos para anticipar entregas tardías \\
 \dest{Verbos útiles:} identificar, describir, comparar, estimar, evaluar, proponer.
 \end{texto}
 \mensaje{Verbo en infinitivo + qué se estudia + resultado comprobable.}
-\notadocente{18}
 \end{frame}
 
 % ---------- Lámina 19 ----------
@@ -627,7 +603,6 @@ nodes near coords, axis y line=none, point meta=explicit symbolic, every node ne
 \end{tikzpicture}
 \end{columns}
 \mensaje{Subió 25~\%, pero basta reducir 20~\% para volver al punto inicial.}
-\notadocente{19}
 \end{frame}
 
 % ---------- Lámina 20 ----------
@@ -653,7 +628,6 @@ nodes near coords, axis y line=none, point meta=explicit symbolic, every node ne
 \end{tarjeta}
 \end{columns}
 \mensaje{Elige un problema que te interese: puede ser la base de tu proyecto.}
-\notadocente{20}
 \end{frame}
 
 % ---------- Lámina 21 ----------
@@ -669,7 +643,6 @@ nodes near coords, axis y line=none, point meta=explicit symbolic, every node ne
 \dest{Factibilidad} & Los datos existen y son accesibles & No se sabe de dónde saldrán los datos \\
 \end{tabla}
 \mensaje{Error frecuente: elegir primero el algoritmo y después buscar el problema.}
-\notadocente{21}
 \end{frame}
 
 % ---------- Lámina 22 ----------
@@ -703,7 +676,6 @@ print(pd.__version__)
 \end{lstlisting}
 \end{columns}
 \mensaje{Plazo sugerido: antes de la semana~3, cuando se usa el primer notebook.}
-\notadocente{22}
 \end{frame}
 
 % ---------- Lámina 23 ----------
@@ -730,7 +702,6 @@ print(pd.__version__)
 \end{tarjeta}
 \end{columns}
 \mensaje{Próxima semana: ¿enfoque cuantitativo, cualitativo o mixto?}
-\notadocente{23}
 \end{frame}
 
 % ---------- Lámina 24 ----------
@@ -745,7 +716,6 @@ Hernández Sampieri, R., y Mendoza Torres, C. P. (2023). Metodología de la inve
 \dest{Para esta semana}\\[2pt]
 Lee el Tema 1 y revisa el ejemplo de Rapid S.A. antes de redactar tu entrega.
 \end{tarjeta}
-\notadocente{24}
 \end{frame}
 
 \end{document}

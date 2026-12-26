@@ -72,12 +72,6 @@
   keepspaces=true,showstringspaces=false,breaklines=true,frame=single,framesep=5pt,rulecolor=\color{unabblue},
   xleftmargin=6pt,xrightmargin=6pt,inputencoding=utf8,extendedchars=true}
 
-% Las notas del docente están en Clase_03_notas.tex, un archivo local que no se publica.
-% Si ese archivo no existe, la presentación compila igual, sin notas.
-\IfFileExists{Clase_03_notas.tex}{\input{Clase_03_notas.tex}}{}
-\newcommand{\notadocente}[1]{\ifcsname notadoc#1\endcsname\note{\csname notadoc#1\endcsname}\fi}
-% Para verlas en el PDF, quita el % de la línea siguiente y compila de nuevo:
-%\setbeameroption{show notes}
 
 \title[Minería de Datos]{Minería de Datos}
 \subtitle{Clase 3: de los datos a la evidencia \\ Investigación cuantitativa y análisis exploratorio de datos}
@@ -91,7 +85,6 @@
 % ---------- Lámina 1 ----------
 \begin{frame}[plain,c]
 \maketitle
-\notadocente{1}
 \end{frame}
 
 % ---------- Lámina 2 ----------
@@ -138,7 +131,6 @@ Interpretar y decidir\\[2pt]
 \end{tarjeta}
 \end{columns}
 \mensaje{Los datos por sí solos no son conocimiento: hay que analizarlos e interpretarlos.}
-\notadocente{2}
 \end{frame}
 
 % ---------- Lámina 3 ----------
@@ -181,7 +173,6 @@ con evidencia y reconocer limitaciones.
 \end{tarjeta}
 \end{columns}
 \mensaje{Trabajaremos con el primer notebook del curso: 768 registros clínicos reales.}
-\notadocente{3}
 \end{frame}
 
 % ---------- Lámina 4 ----------
@@ -197,7 +188,6 @@ con evidencia y reconocer limitaciones.
 \dest{Causal} & Una variable produce el cambio & La nueva asignación de rutas reduce el tiempo \\
 \end{tabla}
 \mensaje{El tipo de hipótesis orienta qué prueba estadística usar.}
-\notadocente{4}
 \end{frame}
 
 % ---------- Lámina 5 ----------
@@ -217,7 +207,6 @@ con evidencia y reconocer limitaciones.
 \rojo{Ojo:} en las pruebas estadísticas, H\textsubscript{1} suele ser tu hipótesis de investigación.
 \end{texto}
 \mensaje{La prueba evalúa H\textsubscript{0}: buscamos evidencia para rechazarla.}
-\notadocente{5}
 \end{frame}
 
 % ---------- Lámina 6 ----------
@@ -233,7 +222,6 @@ con evidencia y reconocer limitaciones.
 \dest{Razón} & Además, comparar proporciones & Minutos, kilómetros & Media, desviación \\
 \end{tabla}
 \mensaje{Un código numérico no siempre es un número: promediar comunas no tiene sentido.}
-\notadocente{6}
 \end{frame}
 
 % ---------- Lámina 7 ----------
@@ -280,7 +268,6 @@ moto, furgón, camión
 \end{tarjeta}
 \end{columns}
 \mensaje{En parejas, 3 minutos: nominal, ordinal, intervalo o razón.}
-\notadocente{7}
 \end{frame}
 
 % ---------- Lámina 8 ----------
@@ -308,7 +295,6 @@ moto, furgón, camión
 \end{tarjeta}
 \end{columns}
 \mensaje{Que un dato esté disponible no significa que puedas usarlo.}
-\notadocente{8}
 \end{frame}
 
 % ---------- Lámina 9 ----------
@@ -338,7 +324,6 @@ con diabetes
 \end{texto}
 \mensaje{El mismo método sirve para datos clínicos, logísticos o industriales.}
 \alnotebook{Secciones 1 a 3}{cargar e inspeccionar los datos}{10}
-\notadocente{9}
 \end{frame}
 
 % ---------- Lámina 10 ----------
@@ -352,7 +337,6 @@ con diabetes
 \end{enumerate}
 \mensaje{Explorar primero evita aplicar una prueba correcta a datos equivocados.}
 \alnotebook{Sección 4}{buscar valores imposibles}{11}
-\notadocente{10}
 \end{frame}
 
 % ---------- Lámina 11 ----------
@@ -382,7 +366,6 @@ Marcar esos ceros como faltantes.
 \end{columns}
 \mensaje{Saber qué cero es un error exige conocer el problema, no solo programar.}
 \alnotebook{Sección 5, primera parte}{contar los faltantes}{12}
-\notadocente{11}
 \end{frame}
 
 % ---------- Lámina 12 ----------
@@ -404,7 +387,6 @@ Marcar esos ceros como faltantes.
 \end{texto}
 \mensaje{Rellenar vacíos completa la tabla, pero no crea información nueva.}
 \alnotebook{Secciones 5 (imputar), 6 y 7}{comparar gráficos}{13}
-\notadocente{12}
 \end{frame}
 
 % ---------- Lámina 13 ----------
@@ -427,7 +409,6 @@ Marcar esos ceros como faltantes.
 \end{texto}
 \mensaje{Combina la prueba con el histograma, el gráfico Q-Q y tu criterio.}
 \alnotebook{Sección 8}{Shapiro-Wilk, histograma y Q-Q}{14}
-\notadocente{13}
 \end{frame}
 
 % ---------- Lámina 14 ----------
@@ -444,7 +425,6 @@ Marcar esos ceros como faltantes.
 \dest{Estimar una numérica} & Regresión lineal & Revisar residuos \\
 \end{tabla}
 \mensaje{Primero la hipótesis y el tipo de variable; después, la prueba.}
-\notadocente{14}
 \end{frame}
 
 % ---------- Lámina 15 ----------
@@ -470,7 +450,6 @@ Qué tan raro sería un resultado como este, o más extremo, si H\textsubscript{
 \dest{Regla:} si p es menor que 0,05 se rechaza H\textsubscript{0}. Si no, falta evidencia para rechazarla.
 \end{texto}
 \mensaje{Acompaña siempre el valor p con la diferencia y su intervalo de confianza.}
-\notadocente{15}
 \end{frame}
 
 % ---------- Lámina 16 ----------
@@ -491,7 +470,6 @@ Qué tan raro sería un resultado como este, o más extremo, si H\textsubscript{
 \end{itemize}
 \end{texto}
 \mensaje{Alfa = 0,05 es el riesgo de error tipo I que aceptas antes de analizar.}
-\notadocente{16}
 \end{frame}
 
 % ---------- Lámina 17 ----------
@@ -523,7 +501,6 @@ d = 1,19: diferencia grande
 \end{columns}
 \mensaje{Reporta cuánto, con qué precisión y recién después el valor p.}
 \alnotebook{Sección 9}{ejecutar la prueba t}{18}
-\notadocente{17}
 \end{frame}
 
 % ---------- Lámina 18 ----------
@@ -553,7 +530,6 @@ El estudio es observacional: no demuestra que la obesidad sea la causa.
 \end{columns}
 \mensaje{La proporción es casi tres veces mayor, pero asociación no es causa.}
 \alnotebook{Sección 10}{ejecutar chi-cuadrado}{19}
-\notadocente{18}
 \end{frame}
 
 % ---------- Lámina 19 ----------
@@ -585,7 +561,6 @@ IMC estimado para un pliegue de 30 mm
 \end{texto}
 \mensaje{La pendiente dice cuánto cambia; R\textsuperscript{2} dice cuánto alcanza a explicar.}
 \alnotebook{Sección 11}{ajustar la recta}{20}
-\notadocente{19}
 \end{frame}
 
 % ---------- Lámina 20 ----------
@@ -599,7 +574,6 @@ La obesidad causa diabetes & En esta muestra, la obesidad se asocia con una mayo
 Esto ocurre en todas las personas & El resultado vale para mujeres Pima de 21 años o más \\
 \end{tabla}
 \mensaje{Hallazgo con cifra + qué significa + hasta dónde llega.}
-\notadocente{20}
 \end{frame}
 
 % ---------- Lámina 21 ----------
@@ -631,7 +605,6 @@ La glucosa es parte del diagnóstico: su relación era esperable.
 \end{columns}
 \mensaje{Un piloto exitoso tampoco garantiza el mismo resultado en toda la planta.}
 \alnotebook{Sección 12}{leer la conclusión completa}{22}
-\notadocente{21}
 \end{frame}
 
 % ---------- Lámina 22 ----------
@@ -645,7 +618,6 @@ La glucosa es parte del diagnóstico: su relación era esperable.
 \end{enumerate}
 \mensaje{En parejas, 25 minutos: código y una frase para cada respuesta.}
 \alnotebook{Sección 13}{resolver los ejercicios}{23}
-\notadocente{22}
 \end{frame}
 
 % ---------- Lámina 23 ----------
@@ -674,7 +646,6 @@ a) H\textsubscript{0} es verdadera\quad b) Hay gran diferencia\quad c) Falta evi
 \end{minipage}
 \end{tarjeta}
 \mensaje{Trabajo individual, 4 minutos.}
-\notadocente{23}
 \end{frame}
 
 % ---------- Lámina 24 ----------
@@ -688,7 +659,6 @@ a) H\textsubscript{0} es verdadera\quad b) Hay gran diferencia\quad c) Falta evi
 \dest{3. Valor p} & c & No rechazar H\textsubscript{0} no demuestra que sea verdadera \\
 \end{tabla}
 \mensaje{Si fallaste una, vuelve a la clase correspondiente antes del control.}
-\notadocente{24}
 \end{frame}
 
 % ---------- Lámina 25 ----------
@@ -721,7 +691,6 @@ Medición, valor p, resultados y conclusiones
 \end{itemize}
 \end{texto}
 \mensaje{Revisa la rúbrica antes de responder y justifica con los datos del caso.}
-\notadocente{25}
 \end{frame}
 
 % ---------- Lámina 26 ----------
@@ -748,7 +717,6 @@ Medición, valor p, resultados y conclusiones
 \end{tarjeta}
 \end{columns}
 \mensaje{Próxima semana: fuentes de información, limpieza de datos y regresión.}
-\notadocente{26}
 \end{frame}
 
 % ---------- Lámina 27 ----------
@@ -764,7 +732,6 @@ Smith, J. W., et al. (1988). Using the ADAP learning algorithm to forecast the o
 \dest{Para esta semana}\\[2pt]
 Lee el Tema 3, termina el notebook y prepara el Control 1.
 \end{tarjeta}
-\notadocente{27}
 \end{frame}
 
 \end{document}

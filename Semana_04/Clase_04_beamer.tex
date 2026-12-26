@@ -72,12 +72,6 @@
   keepspaces=true,showstringspaces=false,breaklines=true,frame=single,framesep=5pt,rulecolor=\color{unabblue},
   xleftmargin=6pt,xrightmargin=6pt,inputencoding=utf8,extendedchars=true}
 
-% Las notas del docente están en Clase_04_notas.tex, un archivo local que no se publica.
-% Si ese archivo no existe, la presentación compila igual, sin notas.
-\IfFileExists{Clase_04_notas.tex}{\input{Clase_04_notas.tex}}{}
-\newcommand{\notadocente}[1]{\ifcsname notadoc#1\endcsname\note{\csname notadoc#1\endcsname}\fi}
-% Para verlas en el PDF, quita el % de la línea siguiente y compila de nuevo:
-%\setbeameroption{show notes}
 
 \title[Minería de Datos]{Minería de Datos}
 \subtitle{Clase 4: de los datos sucios al primer modelo \\ Fuentes, limpieza y preparación de la información}
@@ -91,7 +85,6 @@
 % ---------- Lámina 1 ----------
 \begin{frame}[plain,c]
 \maketitle
-\notadocente{1}
 \end{frame}
 
 % ---------- Lámina 2 ----------
@@ -121,7 +114,6 @@
 \rojo{Novedad:} desde hoy cada grupo trabaja con el dataset de su proyecto.
 \end{texto}
 \mensaje{Un modelo solo es tan bueno como los datos que recibe.}
-\notadocente{2}
 \end{frame}
 
 % ---------- Lámina 3 ----------
@@ -145,7 +137,6 @@
 \end{tarjeta}
 \end{columns}
 \mensaje{Producto de la semana: el reporte de limpieza (Sumativa 2, 10,5~\%).}
-\notadocente{3}
 \end{frame}
 
 % ---------- Lámina 4 ----------
@@ -161,7 +152,6 @@
 \rojo{Para discutir:} ¿Twitter es una fuente primaria o secundaria?
 \end{texto}
 \mensaje{Toda fuente secundaria exige preguntar para qué se creó.}
-\notadocente{4}
 \end{frame}
 
 % ---------- Lámina 5 ----------
@@ -177,7 +167,6 @@
 \dest{Tu turno:} ¿de qué tipo son los datos de tu proyecto?
 \end{texto}
 \mensaje{La estructura decide cuánto trabajo hay antes del primer gráfico.}
-\notadocente{5}
 \end{frame}
 
 % ---------- Lámina 6 ----------
@@ -204,7 +193,6 @@
 \rojo{En tu proyecto:} tu notebook hace un ETL pequeño: carga, limpia y deja una tabla lista.
 \end{texto}
 \mensaje{La letra T concentra casi todo el trabajo de esta semana.}
-\notadocente{6}
 \end{frame}
 
 % ---------- Lámina 7 ----------
@@ -220,7 +208,6 @@
 \dest{Origen habitual:} digitación, sensores, transmisión e integración de bases.
 \end{texto}
 \mensaje{Imposible es un error seguro; sospechoso es una pregunta pendiente.}
-\notadocente{7}
 \end{frame}
 
 % ---------- Lámina 8 ----------
@@ -235,7 +222,6 @@
 \rowcolor{unabice}\dest{505} & 2026-07-03 & Centro & Sierra & 150 & 62.000 \\
 \end{tabla}
 \mensaje{En parejas, 5 minutos: ¿qué está mal seguro y qué hay que preguntar?}
-\notadocente{8}
 \end{frame}
 
 % ---------- Lámina 9 ----------
@@ -266,7 +252,6 @@
 \end{texto}
 \mensaje{Auditar antes de corregir evita borrar lo que no entendemos.}
 \alnotebook{Secciones 1 a 3}{crear la base y auditarla}{10}
-\notadocente{9}
 \end{frame}
 
 % ---------- Lámina 10 ----------
@@ -283,7 +268,6 @@
 \dest{Asimétrica o con extremos:} mediana y rango intercuartílico.
 \end{texto}
 \mensaje{Un solo registro entre 226 multiplicó la desviación por más de tres.}
-\notadocente{10}
 \end{frame}
 
 % ---------- Lámina 11 ----------
@@ -297,7 +281,6 @@
 \dest{Las causas más frecuentes} & Pareto & Las pocas que suman casi todo \\
 \end{tabla}
 \mensaje{Primero la pregunta y después el gráfico.}
-\notadocente{11}
 \end{frame}
 
 % ---------- Lámina 12 ----------
@@ -314,7 +297,6 @@
 \rojo{Siempre:} pregunta por qué falta. A veces hay que cambiar la forma de capturar el dato.
 \end{texto}
 \mensaje{Imputar es una decisión sobre el problema, no solo una línea de código.}
-\notadocente{12}
 \end{frame}
 
 % ---------- Lámina 13 ----------
@@ -334,7 +316,6 @@ Van de 2 a 18 en una venta común, así que no se pueden adivinar.\\[5pt]
 \end{tarjeta}
 \end{columns}
 \mensaje{La misma base puede necesitar estrategias distintas por columna.}
-\notadocente{13}
 \end{frame}
 
 % ---------- Lámina 14 ----------
@@ -348,7 +329,6 @@ Van de 2 a 18 en una venta común, así que no se pueden adivinar.\\[5pt]
 \dest{Conservar} & Pedido enorme, confirmado por la empresa & Usar la media sin avisar \\
 \end{tabla}
 \mensaje{Marcar un valor no es lo mismo que eliminarlo.}
-\notadocente{14}
 \end{frame}
 
 % ---------- Lámina 15 ----------
@@ -365,7 +345,6 @@ Van de 2 a 18 en una venta común, así que no se pueden adivinar.\\[5pt]
 \end{tabla}
 \mensaje{Si otra persona sigue tu bitácora, debe llegar a la misma tabla.}
 \alnotebook{Sección 4}{ejecutar la limpieza y ver la bitácora}{16}
-\notadocente{15}
 \end{frame}
 
 % ---------- Lámina 16 ----------
@@ -390,7 +369,6 @@ Van de 2 a 18 en una venta común, así que no se pueden adivinar.\\[5pt]
 \end{texto}
 \mensaje{La regla señala a quién mirar; la decisión la toma una persona.}
 \alnotebook{Sección 5}{calcular los límites}{17}
-\notadocente{16}
 \end{frame}
 
 % ---------- Lámina 17 ----------
@@ -425,7 +403,6 @@ Faltan 14 ventas sin unidades: el total sigue siendo parcial.
 \end{columns}
 \mensaje{Con la base sucia, la gerencia habría visto ventas que no existían.}
 \alnotebook{Sección 6}{comparar el antes y el después}{18}
-\notadocente{17}
 \end{frame}
 
 % ---------- Lámina 18 ----------
@@ -456,7 +433,6 @@ Faltan 14 ventas sin unidades: el total sigue siendo parcial.
 \end{itemize}
 \end{texto}
 \mensaje{Es la tabla que deberías entregar junto con tu reporte.}
-\notadocente{18}
 \end{frame}
 
 % ---------- Lámina 19 ----------
@@ -482,7 +458,6 @@ Cada variable queda con media 0 y desviación estándar 1.
 \end{texto}
 \mensaje{La prueba es un examen: el modelo se evalúa con casos que no practicó.}
 \alnotebook{Secciones 7 y 8}{imputar, escalar y dividir}{20}
-\notadocente{19}
 \end{frame}
 
 % ---------- Lámina 20 ----------
@@ -512,7 +487,6 @@ Cada variable queda con media 0 y desviación estándar 1.
 \end{columns}
 \mensaje{Si el valor p supera 0,05, no hay evidencia de un aporte propio.}
 \alnotebook{Sección 9}{ajustar el modelo y leer los coeficientes}{21}
-\notadocente{20}
 \end{frame}
 
 % ---------- Lámina 21 ----------
@@ -537,7 +511,6 @@ Decir siempre ``neg'' ya acierta 64,9~\%.
 \dest{El error más grave:} 28 pacientes con diabetes a quienes el modelo no detecta.
 \end{texto}
 \mensaje{Compara siempre la exactitud con la respuesta más simple posible.}
-\notadocente{21}
 \end{frame}
 
 % ---------- Lámina 22 ----------
@@ -565,7 +538,6 @@ Usa la \textbf{columna} de los ``pos'' reales.
 \end{texto}
 \mensaje{Antes de calcular, mira qué hay en las filas y qué en las columnas.}
 \alnotebook{Sección 10}{obtener la matriz y las medidas}{23}
-\notadocente{22}
 \end{frame}
 
 % ---------- Lámina 23 ----------
@@ -595,7 +567,6 @@ El modelo explica el 27,5~\% de la variación: un ajuste moderado.\\[5pt]
 \end{columns}
 \mensaje{Logística para una categoría; lineal para una cantidad.}
 \alnotebook{Sección 11}{ajustar el modelo y leer su salida}{24}
-\notadocente{23}
 \end{frame}
 
 % ---------- Lámina 24 ----------
@@ -624,7 +595,6 @@ El modelo explica el 27,5~\% de la variación: un ajuste moderado.\\[5pt]
 \dest{Sobreajuste:} el modelo memoriza el entrenamiento y falla con datos nuevos.
 \end{texto}
 \mensaje{Se conoce como la maldición de la dimensionalidad.}
-\notadocente{24}
 \end{frame}
 
 % ---------- Lámina 25 ----------
@@ -656,7 +626,6 @@ Dos componentes conservan solo el 47~\%: resumir en dos dimensiones pierde mucho
 \end{columns}
 \mensaje{El PCA va después de la limpieza. La próxima semana lo veremos a fondo.}
 \alnotebook{Sección 12}{calcular la varianza explicada}{26}
-\notadocente{25}
 \end{frame}
 
 % ---------- Lámina 26 ----------
@@ -670,7 +639,6 @@ Dos componentes conservan solo el 47~\%: resumir en dos dimensiones pierde mucho
 \end{enumerate}
 \mensaje{En grupo, 15 minutos. Si falta tiempo, empiecen por el ejercicio 5.}
 \alnotebook{Sección 13}{resolver los ejercicios}{27}
-\notadocente{26}
 \end{frame}
 
 % ---------- Lámina 27 ----------
@@ -684,7 +652,6 @@ Dos componentes conservan solo el 47~\%: resumir en dos dimensiones pierde mucho
 \dest{Las limitaciones} & Se diga qué no se pudo resolver \\
 \end{tabla}
 \mensaje{Vale 10,5~\% de la nota final. Es grupal y usa el dataset de tu proyecto.}
-\notadocente{27}
 \end{frame}
 
 % ---------- Lámina 28 ----------
@@ -711,7 +678,6 @@ Dos componentes conservan solo el 47~\%: resumir en dos dimensiones pierde mucho
 \end{tarjeta}
 \end{columns}
 \mensaje{Próxima semana: PCA, árboles de decisión y redes neuronales.}
-\notadocente{28}
 \end{frame}
 
 % ---------- Lámina 29 ----------
@@ -727,7 +693,6 @@ Smith, J. W., et al. (1988). Using the ADAP learning algorithm to forecast the o
 \dest{Para esta semana}\\[2pt]
 Lee los temas 1 a 3, termina el notebook y avanza en la bitácora de tu dataset.
 \end{tarjeta}
-\notadocente{29}
 \end{frame}
 
 \end{document}

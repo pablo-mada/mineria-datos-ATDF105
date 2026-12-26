@@ -12,4 +12,4 @@
 *.backup.*
 
 # Notas del docente (pautas): solo locales
-*_notas.tex
+*_notas.*
