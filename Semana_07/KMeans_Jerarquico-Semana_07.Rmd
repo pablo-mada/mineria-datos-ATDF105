@@ -1,0 +1,237 @@
+---
+title: "K-Means y clustering jerárquico"
+subtitle: "ATDF105 Minería de Datos | Semana 7 | Universidad Andrés Bello"
+output: html_notebook
+---
+
+Código en R del manual PDF7. Ejecuta los bloques de arriba hacia abajo con el triángulo verde o con *Run > Run All*.
+
+El primer bloque repite la carga y la preparación, así que este archivo funciona por sí solo. La primera vez se instalan los paquetes que falten y puede tardar algunos minutos: necesitas internet. Los datos también se leen desde internet.
+
+## 1. Carga y preparación
+
+```{r}
+# Código en R (manual PDF7, K-Means, pasos 1 a 4)
+
+if(!require(dplyr)) install.packages("dplyr")
+if(!require(ggplot2)) install.packages("ggplot2")
+if(!require(factoextra)) install.packages("factoextra")
+library(dplyr)       # Manipulación de datos
+library(ggplot2)     # Gráficos
+library(factoextra)  # Visualización de clustering
+
+# El manual usa data("PimaIndiansDiabetes") del paquete mlbench, pero la versión 2.1.12
+# de mlbench ya no incluye esos datos. Aquí se leen los mismos 768 registros desde un CSV.
+url <- "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+pima <- read.csv(url, header = FALSE, colClasses = "numeric",
+                 col.names = c("pregnant", "glucose", "pressure", "triceps", "insulin",
+                               "mass", "pedigree", "age", "diabetes"))
+pima$diabetes <- factor(pima$diabetes, levels = c(0, 1), labels = c("neg", "pos"))
+
+# 3. Reemplazar los ceros imposibles por NA
+cols_replace_zero <- c("glucose", "pressure", "triceps", "insulin", "mass")
+for (col in cols_replace_zero) {
+  pima[[col]][pima[[col]] == 0] <- NA
+}
+df_clean <- na.omit(pima)   # Solo filas completas: se usa en el clustering jerárquico
+
+# ... e imputar con la mediana, para K-Means
+for (col in cols_replace_zero) {
+  pima[[col]][is.na(pima[[col]])] <- median(pima[[col]], na.rm = TRUE)
+}
+
+# 4. Escalar (normalizar) las variables numéricas, sin el diagnóstico
+numeric_cols <- c("pregnant", "glucose", "pressure", "triceps",
+                  "insulin", "mass", "pedigree", "age")
+pima_scaled <- scale(pima[, numeric_cols])
+
+dim(pima_scaled)
+dim(df_clean)
+```
+
+Deben quedar 768 filas y 8 columnas para K-Means, y 392 filas completas para el jerárquico. El manual no muestra cómo creó `df_clean`; con las filas completas se obtienen exactamente sus resultados.
+
+## 2. K-Means con dos grupos
+
+```{r}
+# Código en R (manual PDF7, K-Means, pasos 5 y 6)
+
+set.seed(42)
+k <- 2
+kmeans_model <- kmeans(pima_scaled, centers = k, nstart = 25)
+kmeans_model$size
+round(kmeans_model$centers, 2)
+
+fviz_cluster(kmeans_model, data = pima_scaled,
+             palette = c("#2E9FDF", "#FC4E07"),
+             geom = "point",
+             ellipse.type = "norm",
+             ggtheme = theme_minimal()) +
+  ggtitle("Agrupamiento K-means - Pima Indians Diabetes")
+```
+
+Los grupos deben tener 352 y 416 pacientes.
+
+## 3. ¿Quiénes son los grupos?
+
+```{r}
+# Código en R (manual PDF7, K-Means, paso 6, parte 7)
+
+pima$cluster <- kmeans_model$cluster   # Falta en el manual: sin esta línea, table() da error
+table(Cluster = pima$cluster, Diabetes = pima$diabetes)
+
+# Complemento: promedio de cada variable por grupo, en sus unidades originales
+aggregate(pima[, numeric_cols], by = list(Cluster = pima$cluster), FUN = mean)
+```
+
+En el grupo 1 hay 195 pacientes con diabetes de 352; en el grupo 2, 73 de 416. K-Means no usó ese dato: se mira después.
+
+## 4. Inercia y método del codo
+
+```{r}
+# Código en R (manual PDF7, K-Means, pasos 7 y 8)
+
+cat("Inercia total:", kmeans_model$totss, "\n")
+cat("Inercia intra-cluster:", kmeans_model$tot.withinss, "\n")
+cat("Inercia entre clusters:", kmeans_model$betweenss, "\n")
+
+# El manual escribe df_scaled, una tabla que incluía el diagnóstico. Aquí se usan las 8 variables
+set.seed(42)
+fviz_nbclust(pima_scaled, kmeans, method = "wss", nstart = 25) +
+  ggtitle("Método del Codo para determinar k óptimo")
+```
+
+Las inercias deben ser 6136, 4968.382 y 1167.618. El manual sugiere K = 3.
+
+El gráfico del manual parte cerca de 6300 porque su tabla `df_scaled` incluía el diagnóstico. En un método no supervisado esa columna no debe entrar.
+
+## 5. Índice de silueta
+
+```{r}
+# Código en R (manual PDF7, K-Means, pasos 9 y 10)
+
+if(!require(cluster)) install.packages("cluster")
+library(cluster)
+
+sil <- silhouette(kmeans_model$cluster, dist(pima_scaled))
+avg_sil <- mean(sil[, 3])
+cat("Promedio del índice de Silhouette:", round(avg_sil, 3), "\n")
+
+# El manual informa 0.195 porque su tabla df_scaled incluía el diagnóstico (0 o 1):
+con_diagnostico <- cbind(pima_scaled, diabetes = as.numeric(pima$diabetes == "pos"))
+cat("Con la columna diabetes:", round(mean(silhouette(kmeans_model$cluster, dist(con_diagnostico))[, 3]), 3), "\n")
+
+sil_df <- data.frame(cluster = sil[, 1], sil_width = sil[, 3], obs = 1:nrow(sil))
+ggplot(sil_df, aes(x = obs, y = sil_width, fill = factor(cluster))) +
+  geom_bar(stat = "identity") +
+  geom_hline(yintercept = avg_sil, linetype = "dashed", color = "red") +
+  labs(title = "Silhouette plot de K-means", x = "Observaciones",
+       y = "Anchura de Silueta", fill = "Cluster") +
+  theme_minimal()
+
+# Índice de silueta para K = 2 a 10
+set.seed(42)
+sil_widths <- numeric()
+for(k in 2:10){
+  k_model <- kmeans(pima_scaled, centers = k, nstart = 25)
+  sil_widths[k] <- mean(silhouette(k_model$cluster, dist(pima_scaled))[, 3])
+}
+silhouette_data <- data.frame(K = 2:10, SilhouetteWidth = sil_widths[2:10])
+round(silhouette_data, 3)
+
+ggplot(silhouette_data, aes(x = K, y = SilhouetteWidth)) +
+  geom_line(color = "blue") +
+  geom_point(color = "red") +
+  labs(title = "Método de la Silueta para Determinar el Número Óptimo de Clusters",
+       x = "Número de Clusters (K)", y = "Índice Promedio de la Silueta") +
+  theme_minimal()
+```
+
+El promedio es 0.196 con las ocho variables y 0.195, como en el manual, si se incluye el diagnóstico. Los valores más altos están en K = 2 y K = 3.
+
+## 6. Clustering jerárquico
+
+```{r}
+# Código en R (manual PDF7, clustering jerárquico, pasos 2 y 3)
+
+# Eliminar la columna respuesta y escalar
+df_num <- df_clean[, !(names(df_clean) %in% c("diabetes"))]
+df_scaled <- scale(df_num)
+
+# Calcular la distancia euclidiana y agrupar
+dist_matrix <- dist(df_scaled, method = "euclidean")
+hc <- hclust(dist_matrix, method = "ward.D2")
+
+k <- 3  # número de clusters
+anterior <- par(mar = c(1, 2, 2, 1))   # Márgenes pequeños, para que quepa en el panel
+plot(hc, labels = FALSE, hang = -1, main = "Dendrograma Pima Indians", xlab = "", sub = "")
+rect.hclust(hc, k = k, border = 2:4)
+par(anterior)
+
+clusters <- cutree(hc, k = k)
+table(clusters)
+
+# Complemento: promedio de cada variable por grupo
+aggregate(df_num, by = list(Cluster = clusters), FUN = mean)
+```
+
+Los tres grupos deben tener 259, 80 y 53 pacientes.
+
+## 7. Evaluar el clustering jerárquico
+
+```{r}
+# Código en R (manual PDF7, clustering jerárquico, pasos 4 y 5)
+
+if(!require(fpc)) install.packages("fpc")
+library(fpc)         # Para cluster.stats
+
+sil <- silhouette(clusters, dist_matrix)
+cat("Silhouette promedio:", round(mean(sil[, 3]), 3), "\n")
+fviz_silhouette(sil)
+
+ch_index <- cluster.stats(d = dist_matrix, clustering = clusters)$ch
+cat("Calinski-Harabasz Index:", round(ch_index, 3), "\n")
+```
+
+La silueta promedio es 0.226 y el índice de Calinski-Harabasz, 75.21.
+
+## 8. Estadístico GAP
+
+```{r}
+# Código en R (manual PDF7, K-Means, paso 11)
+
+set.seed(42)
+gap_stat <- clusGap(pima_scaled, FUN = kmeans, K.max = 10, B = 50)
+print(gap_stat, method = "firstmax")
+anterior <- par(mar = c(2, 2, 2, 1))   # Márgenes pequeños, para que quepa en el panel
+plot(gap_stat, main = "Gap Statistic para determinar k óptimo")
+par(anterior)
+
+# Regla de Tibshirani: el menor K que el siguiente no supera por más de un error estándar
+maxSE(gap_stat$Tab[, "gap"], gap_stat$Tab[, "SE.sim"], method = "Tibs2001SEmax")
+```
+
+Tarda unos segundos y puede avisar `did not converge in 10 iterations`: no es un error. La opción `firstmax` del manual imprime 4, pero la diferencia entre K = 3 y K = 4 es mínima (0.8825 y 0.8833). La regla de Tibshirani elige 3, igual que el análisis del manual.
+
+## 9. Complemento: tres grupos y otros enlaces
+
+```{r}
+# Complemento: no está en el manual PDF7
+
+# a) K-Means con tres grupos
+set.seed(42)
+km3 <- kmeans(pima_scaled, centers = 3, nstart = 25)
+km3$size
+aggregate(pima[, numeric_cols], by = list(Cluster = km3$cluster), FUN = mean)
+table(Cluster = km3$cluster, Diabetes = pima$diabetes)
+
+# b) Otros métodos de enlace
+for(metodo in c("ward.D2", "complete", "average", "single")){
+  grupos <- cutree(hclust(dist_matrix, method = metodo), k = 3)
+  cat(metodo, " tamaños:", table(grupos),
+      " silueta:", round(mean(silhouette(grupos, dist_matrix)[, 3]), 3),
+      " Calinski-Harabasz:", round(cluster.stats(dist_matrix, grupos)$ch, 2), "\n")
+}
+```
+
+Los enlaces `average` y `single` tienen la silueta más alta, pero dejan casi a todos los pacientes en un solo grupo.
