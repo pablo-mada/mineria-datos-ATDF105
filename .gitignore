@@ -1,15 +1,11 @@
-# Se ignora todo, salvo el Beamer, los notebooks y los archivos de R de cada semana
+# Se ignora todo, salvo el PDF del Beamer, los notebooks y los archivos de R de cada semana
 /*
 !/.gitignore
 !/Semana_*/
 /Semana_*/*
 !/Semana_*/Clase_*_beamer.pdf
-!/Semana_*/Clase_*_beamer.tex
 !/Semana_*/Notebook_*.ipynb
 !/Semana_*/*.Rmd
 
 # Copias de respaldo
 *.backup.*
-
-# Notas del docente (pautas): solo locales
-*_notas.*
