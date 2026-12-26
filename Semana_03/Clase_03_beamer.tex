@@ -1,0 +1,770 @@
+\documentclass[aspectratio=169,t]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb,textcomp}
+\usepackage{graphicx}
+\usepackage{array,colortbl}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=1em, text margin right=1em}
+
+\definecolor{unabblue}{RGB}{0, 48, 87}
+\definecolor{unabred}{RGB}{174, 30, 41}
+\definecolor{unabice}{RGB}{220, 229, 238}
+\definecolor{unabgray}{RGB}{90, 96, 104}
+\setbeamercolor{title}{fg=white, bg=unabblue}
+\setbeamercolor{frametitle}{fg=white, bg=unabblue}
+\setbeamercolor{structure}{fg=unabblue}
+\setbeamercolor{alerted text}{fg=unabred}
+\setbeamercolor{item projected}{fg=white, bg=unabred}
+\setbeamertemplate{enumerate item}{\numero{\insertenumlabel}}
+\addtobeamertemplate{frametitle}{}{\vspace{0.15cm}}
+\setbeamertemplate{itemize item}{\color{unabred}\textbullet}
+
+% ---------- Logo UNAB ----------
+% Se busca primero en la carpeta Creación del curso (ruta relativa).
+\graphicspath{{../Creación/}}
+\newcommand{\logounab}[1]{\includegraphics[height=#1]{uddo_logo_unab.png}}
+% El pie reserva un espacio fijo para el logo: nunca tapa el contenido.
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hfill
+    \raisebox{0.22cm}{\scriptsize\color{unabgray}\insertframenumber\,/\,\inserttotalframenumber}%
+    \hspace{0.25cm}\logounab{0.72cm}\hspace{0.25cm}}\vspace{0.10cm}}
+
+% ---------- Elementos de las láminas ----------
+\newcommand{\dest}[1]{\textcolor{unabblue}{\textbf{#1}}}         % destacado azul
+\newcommand{\rojo}[1]{\alert{\textbf{#1}}}                       % destacado rojo
+\newcommand{\cifra}[1]{{\Large\alert{\textbf{#1}}}}              % cifra grande
+\newcommand{\nota}[1]{{\scriptsize\textcolor{unabgray}{#1}}}     % aclaración
+\newcommand{\etiqueta}[1]{\colorbox{unabred!12}{\scriptsize\rojo{#1}}}
+\newcommand{\numero}[1]{\tikz[baseline=(n.base)]\node[circle,fill=unabred,text=white,
+  font=\scriptsize\bfseries,inner sep=1.6pt,minimum size=0.42cm](n){#1};}
+% \begin{tarjeta}[opciones]{alto} ... \end{tarjeta}
+\newtcolorbox{tarjeta}[2][]{enhanced,colback=unabice!45,colframe=unabice,boxrule=0.4pt,arc=2pt,
+  left=5pt,right=5pt,top=3pt,bottom=3pt,height=#2,valign=center,fontupper=\footnotesize\raggedright,
+  before skip=0pt,after skip=0pt,before upper={\hyphenpenalty=10000\exhyphenpenalty=10000 },#1}
+% Idea clave, al final de la lámina
+\newcommand{\mensaje}[1]{\par\vskip 4pt plus 1filll
+  \begin{tcolorbox}[colback=unabblue,colframe=unabblue,coltext=white,arc=2pt,boxrule=0pt,
+    left=6pt,right=6pt,top=3pt,bottom=3pt,before skip=0pt,after skip=0pt,fontupper=\small\bfseries]#1\end{tcolorbox}}
+% Señal de salto: \alnotebook{sección}{qué hacer}{lámina a la que se vuelve}
+\newcommand{\alnotebook}[3]{\par\vspace{0.1cm}
+  \begin{tcolorbox}[colback=unabred,colframe=unabred,coltext=white,arc=2pt,boxrule=0pt,
+    left=6pt,right=6pt,top=2pt,bottom=2pt,before skip=0pt,after skip=0pt,fontupper=\footnotesize]
+    $\rightarrow$ \textbf{AHORA AL NOTEBOOK}\; #1: #2. \textbf{Vuelve a la lámina #3.}\end{tcolorbox}}
+% Tablas
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{#1}}
+\newcommand{\cab}[1]{\textcolor{white}{\textbf{#1}}}
+% \begin{tabla}[separación entre filas]{columnas} ... \end{tabla}
+\newenvironment{tabla}[2][1.6]{\par\footnotesize\renewcommand{\arraystretch}{#1}\noindent\begin{tabular}{#2}}{\end{tabular}\par}
+\newenvironment{texto}{\par\small}{\par}
+\setlength{\tabcolsep}{4pt}
+\lstset{basicstyle=\ttfamily\scriptsize\color{white},backgroundcolor=\color{unabblue},columns=fullflexible,
+  keepspaces=true,showstringspaces=false,breaklines=true,frame=single,framesep=5pt,rulecolor=\color{unabblue},
+  xleftmargin=6pt,xrightmargin=6pt,inputencoding=utf8,extendedchars=true}
+
+% Las notas del docente están en Clase_03_notas.tex, un archivo local que no se publica.
+% Si ese archivo no existe, la presentación compila igual, sin notas.
+\IfFileExists{Clase_03_notas.tex}{\input{Clase_03_notas.tex}}{}
+\newcommand{\notadocente}[1]{\ifcsname notadoc#1\endcsname\note{\csname notadoc#1\endcsname}\fi}
+% Para verlas en el PDF, quita el % de la línea siguiente y compila de nuevo:
+%\setbeameroption{show notes}
+
+\title[Minería de Datos]{Minería de Datos}
+\subtitle{Clase 3: de los datos a la evidencia \\ Investigación cuantitativa y análisis exploratorio de datos}
+\author[Pablo Madariaga]{Prof. Pablo Madariaga}
+\institute[UNAB]{Universidad Andrés Bello --- ATDF105}
+\date{Semana 3 --- Unidad I}
+\titlegraphic{\logounab{1.3cm}}
+
+\begin{document}
+
+% ---------- Lámina 1 ----------
+\begin{frame}[plain,c]
+\maketitle
+\notadocente{1}
+\end{frame}
+
+% ---------- Lámina 2 ----------
+\begin{frame}{Dónde estamos en la investigación}
+\begin{columns}[T,onlytextwidth]
+\column{0.318\textwidth}
+\begin{tarjeta}[]{2.3cm}
+\dest{1. Problema}\\[2pt]
+Pregunta investigable\\[2pt]
+\rojo{Semana~1}
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[]{2.3cm}
+\dest{2. Objetivos}\\[2pt]
+General y específicos\\[2pt]
+\rojo{Semana~1}
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[]{2.3cm}
+\dest{3. Hipótesis}\\[2pt]
+Respuesta comprobable\\[2pt]
+\rojo{Semana~2 y hoy}
+\end{tarjeta}
+\end{columns}
+\par\vspace{0.22cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.318\textwidth}
+\begin{tarjeta}[colback=unabblue,colframe=unabblue,coltext=white]{2.3cm}
+\textbf{4. Datos}\\[2pt]
+Medir con calidad y ética\\[2pt]
+\textbf{Hoy}
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[colback=unabblue,colframe=unabblue,coltext=white]{2.3cm}
+\textbf{5. Análisis}\\[2pt]
+Explorar y probar\\[2pt]
+\textbf{Hoy}
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[colback=unabblue,colframe=unabblue,coltext=white]{2.3cm}
+\textbf{6. Conclusiones}\\[2pt]
+Interpretar y decidir\\[2pt]
+\textbf{Hoy}
+\end{tarjeta}
+\end{columns}
+\mensaje{Los datos por sí solos no son conocimiento: hay que analizarlos e interpretarlos.}
+\notadocente{2}
+\end{frame}
+
+% ---------- Lámina 3 ----------
+\begin{frame}{Qué lograrás al terminar la clase}
+\begin{columns}[T,onlytextwidth]
+\column{0.488\textwidth}
+\begin{tarjeta}[halign=center]{2.2cm}
+\begin{minipage}{0.6cm}\numero{1}\end{minipage}%
+\begin{minipage}{\dimexpr\linewidth-0.6cm}\raggedright
+\dest{Reconocer}\\[2pt]
+tipos de hipótesis y niveles de medición.
+\end{minipage}
+\end{tarjeta}
+\column{0.488\textwidth}
+\begin{tarjeta}[halign=center]{2.2cm}
+\begin{minipage}{0.6cm}\numero{2}\end{minipage}%
+\begin{minipage}{\dimexpr\linewidth-0.6cm}\raggedright
+\dest{Explorar}\\[2pt]
+un dataset y detectar problemas de calidad.
+\end{minipage}
+\end{tarjeta}
+\end{columns}
+\par\vspace{0.22cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.488\textwidth}
+\begin{tarjeta}[halign=center]{2.2cm}
+\begin{minipage}{0.6cm}\numero{3}\end{minipage}%
+\begin{minipage}{\dimexpr\linewidth-0.6cm}\raggedright
+\dest{Interpretar}\\[2pt]
+una prueba de hipótesis y su valor p.
+\end{minipage}
+\end{tarjeta}
+\column{0.488\textwidth}
+\begin{tarjeta}[halign=center]{2.2cm}
+\begin{minipage}{0.6cm}\numero{4}\end{minipage}%
+\begin{minipage}{\dimexpr\linewidth-0.6cm}\raggedright
+\dest{Concluir}\\[2pt]
+con evidencia y reconocer limitaciones.
+\end{minipage}
+\end{tarjeta}
+\end{columns}
+\mensaje{Trabajaremos con el primer notebook del curso: 768 registros clínicos reales.}
+\notadocente{3}
+\end{frame}
+
+% ---------- Lámina 4 ----------
+\begin{frame}{Tipos de hipótesis según lo que afirman}
+\begin{tabla}{L{3.2cm}L{4.6cm}L{6.5cm}}
+\rowcolor{unabblue}
+\cab{Tipo} & \cab{Qué afirma} & \cab{Ejemplo en Rapid S.A.} \\
+\dest{Predictiva} & Un valor o resultado futuro & El próximo mes el tiempo medio superará los 50 minutos \\
+\rowcolor{unabice}
+\dest{Correlacional} & Dos variables se asocian & A mayor distancia, mayor tiempo de entrega \\
+\dest{Comparación de grupos} & Los grupos difieren & El tiempo medio es distinto en la zona norte y la sur \\
+\rowcolor{unabice}
+\dest{Causal} & Una variable produce el cambio & La nueva asignación de rutas reduce el tiempo \\
+\end{tabla}
+\mensaje{El tipo de hipótesis orienta qué prueba estadística usar.}
+\notadocente{4}
+\end{frame}
+
+% ---------- Lámina 5 ----------
+\begin{frame}{De la idea a la hipótesis estadística}
+\begin{tabla}{L{4.4cm}L{10.3cm}}
+\rowcolor{unabblue}
+\cab{Hipótesis} & \cab{Ejemplo: máquina automatizada} \\
+\dest{De investigación (Hi)} & La máquina aumenta las unidades producidas por hora \\
+\rowcolor{unabice}
+\dest{Nula (H\textsubscript{0})} & La máquina no cambia las unidades producidas por hora \\
+\dest{Alternativa (Ha)} & Otra explicación posible: la máquina reduce la producción \\
+\rowcolor{unabice}
+\dest{Estadística (He)} & Hi en símbolos: $\mu$ automática $>$ $\mu$ manual \\
+\end{tabla}
+\par\vspace{0.22cm}
+\begin{texto}
+\rojo{Ojo:} en las pruebas estadísticas, H\textsubscript{1} suele ser tu hipótesis de investigación.
+\end{texto}
+\mensaje{La prueba evalúa H\textsubscript{0}: buscamos evidencia para rechazarla.}
+\notadocente{5}
+\end{frame}
+
+% ---------- Lámina 6 ----------
+\begin{frame}{Niveles de medición}
+\begin{tabla}{L{2.2cm}L{4.6cm}L{3.7cm}L{3.5cm}}
+\rowcolor{unabblue}
+\cab{Nivel} & \cab{Qué permite} & \cab{Ejemplo} & \cab{Resumen típico} \\
+\dest{Nominal} & Distinguir categorías & Zona de entrega & Moda, porcentajes \\
+\rowcolor{unabice}
+\dest{Ordinal} & Además, ordenar & Satisfacción de 1 a 5 & Mediana \\
+\dest{Intervalo} & Además, medir diferencias & Temperatura en \textdegree{}C & Media, desviación \\
+\rowcolor{unabice}
+\dest{Razón} & Además, comparar proporciones & Minutos, kilómetros & Media, desviación \\
+\end{tabla}
+\mensaje{Un código numérico no siempre es un número: promediar comunas no tiene sentido.}
+\notadocente{6}
+\end{frame}
+
+% ---------- Lámina 7 ----------
+\begin{frame}{Actividad: ¿qué nivel de medición tiene?}
+\begin{columns}[T,onlytextwidth]
+\column{0.318\textwidth}
+\begin{tarjeta}[halign=center]{2.3cm}
+\numero{1}\\[2pt]
+\dest{Número de pedido}\\[2pt]
+1001, 1002, 1003
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[halign=center]{2.3cm}
+\numero{2}\\[2pt]
+\dest{Distancia recorrida}\\[2pt]
+12,4 km
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[halign=center]{2.3cm}
+\numero{3}\\[2pt]
+\dest{Prioridad del envío}\\[2pt]
+baja, media, alta
+\end{tarjeta}
+\end{columns}
+\par\vspace{0.22cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.318\textwidth}
+\begin{tarjeta}[halign=center]{2.3cm}
+\numero{4}\\[2pt]
+\dest{Temperatura de la carga}\\[2pt]
+4 \textdegree{}C
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[halign=center]{2.3cm}
+\numero{5}\\[2pt]
+\dest{Tipo de vehículo}\\[2pt]
+moto, furgón, camión
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[halign=center]{2.3cm}
+\numero{6}\\[2pt]
+\dest{Pedidos por hora}\\[2pt]
+0, 15, 32
+\end{tarjeta}
+\end{columns}
+\mensaje{En parejas, 3 minutos: nominal, ordinal, intervalo o razón.}
+\notadocente{7}
+\end{frame}
+
+% ---------- Lámina 8 ----------
+\begin{frame}{Datos de calidad, obtenidos con ética}
+\begin{columns}[T,onlytextwidth]
+\column{0.488\textwidth}
+\begin{tarjeta}[valign=top,fontupper=\small\raggedright]{4.9cm}
+\dest{Calidad de la medición}
+\begin{itemize}
+    \item Validez: mide lo que debe medir.
+    \item Confiabilidad: es consistente.
+    \item Objetividad: no depende de quién mide.
+    \item Trazabilidad: se sabe cuándo, cómo y con qué se midió.
+\end{itemize}
+\end{tarjeta}
+\column{0.488\textwidth}
+\begin{tarjeta}[valign=top,fontupper=\small\raggedright]{4.9cm}
+\rojo{Resguardo de las personas}
+\begin{itemize}
+    \item Consentimiento informado y voluntario
+    \item Confidencialidad y privacidad
+    \item Solo los datos necesarios
+    \item Eliminación segura al terminar
+\end{itemize}
+\end{tarjeta}
+\end{columns}
+\mensaje{Que un dato esté disponible no significa que puedas usarlo.}
+\notadocente{8}
+\end{frame}
+
+% ---------- Lámina 9 ----------
+\begin{frame}{El caso de hoy: datos clínicos reales}
+\begin{columns}[T,onlytextwidth]
+\column{0.318\textwidth}
+\begin{tarjeta}[halign=center]{1.7cm}
+\cifra{768}\\[2pt]
+registros
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[halign=center]{1.7cm}
+\cifra{9}\\[2pt]
+variables
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[halign=center]{1.7cm}
+\cifra{34,9~\%}\\[2pt]
+con diabetes
+\end{tarjeta}
+\end{columns}
+\par\vspace{0.22cm}
+\begin{texto}
+\dest{Pregunta:} ¿qué variables clínicas se relacionan con el diagnóstico de diabetes?\\[2pt]
+\dest{Quiénes:} mujeres de ascendencia Pima, de 21 años o más.\\[2pt]
+\dest{Variables:} embarazos, glucosa, presión, pliegue del tríceps, insulina, IMC, antecedentes familiares, edad y diagnóstico.
+\end{texto}
+\mensaje{El mismo método sirve para datos clínicos, logísticos o industriales.}
+\alnotebook{Secciones 1 a 3}{cargar e inspeccionar los datos}{10}
+\notadocente{9}
+\end{frame}
+
+% ---------- Lámina 10 ----------
+\begin{frame}{Análisis exploratorio en cinco pasos}
+\begin{enumerate}\small\setlength{\itemsep}{7pt}
+    \item \dest{Conocer:} filas, columnas, tipos y duplicados \hfill\etiqueta{Secciones 2 y 3}
+    \item \dest{Auditar:} mínimos, máximos y valores imposibles \hfill\etiqueta{Sección 4}
+    \item \dest{Tratar:} faltantes y errores, dejando registro \hfill\etiqueta{Sección 5}
+    \item \dest{Visualizar:} distribuciones, grupos y atípicos \hfill\etiqueta{Secciones 6 y 7}
+    \item \dest{Verificar:} supuestos antes de aplicar pruebas \hfill\etiqueta{Sección 8}
+\end{enumerate}
+\mensaje{Explorar primero evita aplicar una prueba correcta a datos equivocados.}
+\alnotebook{Sección 4}{buscar valores imposibles}{11}
+\notadocente{10}
+\end{frame}
+
+% ---------- Lámina 11 ----------
+\begin{frame}{Ceros que no son ceros}
+\begin{columns}[T,onlytextwidth]
+\column{0.640\textwidth}
+\begin{texto}
+\dest{Porcentaje de datos faltantes}
+\end{texto}
+\begin{tikzpicture}
+\begin{axis}[scale only axis, width=6.4cm, height=4.1cm, tick label style={font=\scriptsize}, label style={font=\scriptsize}, axis lines*=left,
+xbar, bar shift=0pt, bar width=0.47cm, xmin=0, xmax=60.875, ytick={1,2,3,4,5}, yticklabels={{Insulina},{Pliegue del tríceps},{Presión},{IMC},{Glucosa}}, y dir=reverse, xtick=\empty, ytick style={draw=none}, ymin=0.4, ymax=5.6,
+nodes near coords, every node near coord/.style={anchor=west}, axis x line=none, point meta=explicit symbolic, every node near coord/.append style={font=\scriptsize\bfseries, text=black}]
+\addplot[fill=unabred, draw=none] coordinates {(48.7,1)[48,7~\%] (29.6,2)[29,6~\%]};
+\addplot[fill=unabblue, draw=none] coordinates {(4.6,3)[4,6~\%] (1.4,4)[1,4~\%] (0.7,5)[0,7~\%]};
+\end{axis}
+\end{tikzpicture}
+\column{0.337\textwidth}
+\begin{texto}
+\dest{La pista}\\[2pt]
+El mínimo de cinco variables es~0.\\[2pt]
+\rojo{Por qué es un error}\\[2pt]
+Una paciente viva no puede tener glucosa ni presión 0.\\[2pt]
+\dest{Qué hacer}\\[2pt]
+Marcar esos ceros como faltantes.
+\end{texto}
+\end{columns}
+\mensaje{Saber qué cero es un error exige conocer el problema, no solo programar.}
+\alnotebook{Sección 5, primera parte}{contar los faltantes}{12}
+\notadocente{11}
+\end{frame}
+
+% ---------- Lámina 12 ----------
+\begin{frame}{Imputar con la mediana}
+\begin{tabla}{L{7.0cm}L{3.6cm}L{3.6cm}}
+\rowcolor{unabblue}
+\cab{Insulina} & \cab{Solo observados} & \cab{Con mediana} \\
+\dest{Registros con dato} & 394 & 768 \\
+\rowcolor{unabice}
+\dest{Desviación estándar} & 118,8 & 86,4 \\
+\dest{Correlación con glucosa} & 0,58 & 0,42 \\
+\rowcolor{unabice}
+\dest{Registros con el valor 125} & 1~\% & 49~\% \\
+\end{tabla}
+\par\vspace{0.22cm}
+\begin{texto}
+\dest{Opción A, eliminar filas:} \texttt{na.omit(pima)} deja solo 392 de 768.\\[2pt]
+\dest{Opción B, imputar:} es la que recomienda el manual y la que usaremos.
+\end{texto}
+\mensaje{Rellenar vacíos completa la tabla, pero no crea información nueva.}
+\alnotebook{Secciones 5 (imputar), 6 y 7}{comparar gráficos}{13}
+\notadocente{12}
+\end{frame}
+
+% ---------- Lámina 13 ----------
+\begin{frame}{¿Los datos son normales?}
+\begin{tabla}{L{3.6cm}L{2.8cm}L{3.1cm}L{4.5cm}}
+\rowcolor{unabblue}
+\cab{Variable} & \cab{Asimetría} & \cab{Shapiro-Wilk} & \cab{Lo que muestra el gráfico} \\
+\dest{Presión} & 0,14 & p = 5,3e-06 & Casi simétrica \\
+\rowcolor{unabice}
+\dest{Glucosa} & 0,54 & p = 1,5e-11 & Asimetría moderada \\
+\dest{Insulina} & 3,38 & p = 3,4e-37 & Cola derecha muy larga \\
+\end{tabla}
+\par\vspace{0.22cm}
+\begin{texto}
+\begin{itemize}
+    \item Los 8 valores p son menores que 0,05: ninguna variable es normal.
+    \item Con muchos datos, la prueba detecta diferencias sin importancia práctica.
+    \item Con pocos datos, no rechazar H\textsubscript{0} no demuestra que haya normalidad.
+\end{itemize}
+\end{texto}
+\mensaje{Combina la prueba con el histograma, el gráfico Q-Q y tu criterio.}
+\alnotebook{Sección 8}{Shapiro-Wilk, histograma y Q-Q}{14}
+\notadocente{13}
+\end{frame}
+
+% ---------- Lámina 14 ----------
+\begin{frame}{¿Qué prueba uso?}
+\begin{tabla}{L{5.7cm}L{4.1cm}L{4.5cm}}
+\rowcolor{unabblue}
+\cab{Quiero...} & \cab{Prueba habitual} & \cab{Si no es razonable suponer normalidad} \\
+\dest{Comparar 2 grupos} & t de Welch & Mann-Whitney \\
+\rowcolor{unabice}
+\dest{Comparar 3 o más grupos} & ANOVA & Kruskal-Wallis \\
+\dest{Relacionar 2 categóricas} & Chi-cuadrado & No supone normalidad \\
+\rowcolor{unabice}
+\dest{Relacionar 2 numéricas} & Correlación de Pearson & Correlación de Spearman \\
+\dest{Estimar una numérica} & Regresión lineal & Revisar residuos \\
+\end{tabla}
+\mensaje{Primero la hipótesis y el tipo de variable; después, la prueba.}
+\notadocente{14}
+\end{frame}
+
+% ---------- Lámina 15 ----------
+\begin{frame}{Qué dice y qué no dice el valor p}
+\begin{columns}[T,onlytextwidth]
+\column{0.488\textwidth}
+\begin{tarjeta}[valign=top,fontupper=\small\raggedright]{3.8cm}
+\dest{Sí dice}\\[2pt]
+Qué tan raro sería un resultado como este, o más extremo, si H\textsubscript{0} fuera cierta.
+\end{tarjeta}
+\column{0.488\textwidth}
+\begin{tarjeta}[valign=top,fontupper=\small\raggedright]{3.8cm}
+\rojo{No dice}
+\begin{itemize}
+    \item La probabilidad de que H\textsubscript{0} sea cierta
+    \item Si la diferencia es importante
+    \item Si una variable causa la otra
+\end{itemize}
+\end{tarjeta}
+\end{columns}
+\par\vspace{0.22cm}
+\begin{texto}
+\dest{Regla:} si p es menor que 0,05 se rechaza H\textsubscript{0}. Si no, falta evidencia para rechazarla.
+\end{texto}
+\mensaje{Acompaña siempre el valor p con la diferencia y su intervalo de confianza.}
+\notadocente{15}
+\end{frame}
+
+% ---------- Lámina 16 ----------
+\begin{frame}{Dos formas de equivocarse}
+\begin{tabla}{L{3.8cm}L{5.3cm}L{5.3cm}}
+\rowcolor{unabblue}
+\cab{Mi decisión} & \cab{Si H\textsubscript{0} es verdadera} & \cab{Si H\textsubscript{0} es falsa} \\
+\dest{Rechazo H\textsubscript{0}} & Error tipo I: falsa alarma & Acierto \\
+\rowcolor{unabice}
+\dest{No rechazo H\textsubscript{0}} & Acierto & Error tipo II: no lo detecté \\
+\end{tabla}
+\par\vspace{0.22cm}
+\begin{texto}
+\dest{En Rapid S.A. (H\textsubscript{0}: la nueva ruta no cambia el tiempo)}
+\begin{itemize}
+    \item Tipo I: cambiar todas las rutas sin obtener mejora.
+    \item Tipo II: descartar un cambio que sí funcionaba.
+\end{itemize}
+\end{texto}
+\mensaje{Alfa = 0,05 es el riesgo de error tipo I que aceptas antes de analizar.}
+\notadocente{16}
+\end{frame}
+
+% ---------- Lámina 17 ----------
+\begin{frame}{Resultado 1: glucosa y diagnóstico}
+\begin{columns}[T,onlytextwidth]
+\column{0.512\textwidth}
+\begin{texto}
+\dest{Glucosa media (mg/dL)}
+\end{texto}
+\begin{tikzpicture}
+\begin{axis}[width=7.9cm, height=4.7cm, tick label style={font=\scriptsize}, label style={font=\scriptsize}, axis lines*=left,
+ybar, bar shift=0pt, bar width=1.50cm, ymin=0, ymax=170.76, xtick={1,2}, xticklabels={{Sin diabetes},{Con diabetes}}, ytick=\empty, xtick style={draw=none}, xmin=0.4, xmax=2.6,
+nodes near coords, axis y line=none, point meta=explicit symbolic, every node near coord/.append style={font=\scriptsize\bfseries, text=black}]
+\addplot[fill=unabblue, draw=none] coordinates {(1,110.7)[110,7]};
+\addplot[fill=unabred, draw=none] coordinates {(2,142.1)[142,1]};
+\end{axis}
+\end{tikzpicture}
+\column{0.453\textwidth}
+\begin{texto}
+\cifra{+31,4 mg/dL}\\[2pt]
+de diferencia entre las medias\\[2pt]
+\dest{Intervalo de confianza 95~\%}\\[2pt]
+27,3 a 35,6 mg/dL\\[2pt]
+\dest{Valor p}\\[2pt]
+Menor que 0,001: se rechaza H\textsubscript{0}\\[2pt]
+\dest{Tamaño de efecto}\\[2pt]
+d = 1,19: diferencia grande
+\end{texto}
+\end{columns}
+\mensaje{Reporta cuánto, con qué precisión y recién después el valor p.}
+\alnotebook{Sección 9}{ejecutar la prueba t}{18}
+\notadocente{17}
+\end{frame}
+
+% ---------- Lámina 18 ----------
+\begin{frame}{Resultado 2: obesidad y diagnóstico}
+\begin{columns}[T,onlytextwidth]
+\column{0.547\textwidth}
+\begin{texto}
+\dest{Porcentaje con diabetes según IMC}
+\end{texto}
+\begin{tikzpicture}
+\begin{axis}[width=8.4cm, height=4.7cm, tick label style={font=\scriptsize}, label style={font=\scriptsize}, axis lines*=left,
+ybar, bar shift=0pt, bar width=1.50cm, ymin=0, ymax=55.68, xtick={1,2}, xticklabels={{IMC menor que 30},{IMC de 30 o más}}, ytick=\empty, xtick style={draw=none}, xmin=0.4, xmax=2.6,
+nodes near coords, axis y line=none, point meta=explicit symbolic, every node near coord/.append style={font=\scriptsize\bfseries, text=black}]
+\addplot[fill=unabblue, draw=none] coordinates {(1,16.5)[16,5~\%]};
+\addplot[fill=unabred, draw=none] coordinates {(2,45.8)[45,8~\%]};
+\end{axis}
+\end{tikzpicture}
+\column{0.419\textwidth}
+\begin{texto}
+\dest{Prueba}\\[2pt]
+Chi-cuadrado, porque ambas variables son categóricas.\\[2pt]
+\dest{Resultado}\\[2pt]
+Valor p menor que 0,001: hay asociación.\\[2pt]
+\rojo{Cuidado}\\[2pt]
+El estudio es observacional: no demuestra que la obesidad sea la causa.
+\end{texto}
+\end{columns}
+\mensaje{La proporción es casi tres veces mayor, pero asociación no es causa.}
+\alnotebook{Sección 10}{ejecutar chi-cuadrado}{19}
+\notadocente{18}
+\end{frame}
+
+% ---------- Lámina 19 ----------
+\begin{frame}{Resultado 3: una recta para estimar}
+\begin{tarjeta}[colback=unabice,halign=center]{1.1cm}
+\dest{IMC estimado = 20,1 + 0,42 $\times$ pliegue del tríceps (mm)}
+\end{tarjeta}
+\par\vspace{0.22cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.318\textwidth}
+\begin{tarjeta}[]{1.9cm}
+\cifra{0,42}\\[2pt]
+puntos más de IMC por cada milímetro
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[]{1.9cm}
+\cifra{30~\%}\\[2pt]
+de la variación del IMC explicada (R\textsuperscript{2})
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[]{1.9cm}
+\cifra{32,8}\\[2pt]
+IMC estimado para un pliegue de 30 mm
+\end{tarjeta}
+\end{columns}
+\par\vspace{0.22cm}
+\begin{texto}
+\rojo{Límite:} sirve dentro del rango observado y no reemplaza la medición directa.
+\end{texto}
+\mensaje{La pendiente dice cuánto cambia; R\textsuperscript{2} dice cuánto alcanza a explicar.}
+\alnotebook{Sección 11}{ajustar la recta}{20}
+\notadocente{19}
+\end{frame}
+
+% ---------- Lámina 20 ----------
+\begin{frame}{Cómo escribir una conclusión sólida}
+\begin{tabla}{L{5.4cm}L{9.2cm}}
+\rowcolor{unabblue}
+\cab{Débil} & \cab{Sólida} \\
+La glucosa es significativa & Las pacientes con diabetes tienen 31,4 mg/dL más de glucosa en promedio (IC 95~\%: 27,3 a 35,6) \\
+\rowcolor{unabice}
+La obesidad causa diabetes & En esta muestra, la obesidad se asocia con una mayor proporción de diabetes \\
+Esto ocurre en todas las personas & El resultado vale para mujeres Pima de 21 años o más \\
+\end{tabla}
+\mensaje{Hallazgo con cifra + qué significa + hasta dónde llega.}
+\notadocente{20}
+\end{frame}
+
+% ---------- Lámina 21 ----------
+\begin{frame}{Limitaciones: decir hasta dónde llega}
+\begin{columns}[T,onlytextwidth]
+\column{0.488\textwidth}
+\begin{tarjeta}[valign=top]{2.0cm}
+\rojo{Población}\\[2pt]
+Solo mujeres Pima de 21 años o más. No representa a todas las personas.
+\end{tarjeta}
+\column{0.488\textwidth}
+\begin{tarjeta}[valign=top]{2.0cm}
+\rojo{Diseño}\\[2pt]
+Es observacional: muestra asociación, no causa.
+\end{tarjeta}
+\end{columns}
+\par\vspace{0.22cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.488\textwidth}
+\begin{tarjeta}[valign=top]{2.0cm}
+\rojo{Datos}\\[2pt]
+Casi la mitad de la insulina se imputó y no se sabe por qué faltaba.
+\end{tarjeta}
+\column{0.488\textwidth}
+\begin{tarjeta}[valign=top]{2.0cm}
+\rojo{Medición}\\[2pt]
+La glucosa es parte del diagnóstico: su relación era esperable.
+\end{tarjeta}
+\end{columns}
+\mensaje{Un piloto exitoso tampoco garantiza el mismo resultado en toda la planta.}
+\alnotebook{Sección 12}{leer la conclusión completa}{22}
+\notadocente{21}
+\end{frame}
+
+% ---------- Lámina 22 ----------
+\begin{frame}{Actividad: analiza con el notebook}
+\begin{enumerate}\small\setlength{\itemsep}{7pt}
+    \item \dest{Calidad:} ¿cómo cambia el pliegue medio sin los ceros?
+    \item \dest{Hipótesis:} ¿difiere la edad entre los grupos?
+    \item \dest{Efecto:} ¿qué separa mejor, el IMC o la presión?
+    \item \dest{Relación:} ¿se asocian la edad y los embarazos?
+    \item \dest{Conclusión:} tres líneas con cifra, sentido y límite
+\end{enumerate}
+\mensaje{En parejas, 25 minutos: código y una frase para cada respuesta.}
+\alnotebook{Sección 13}{resolver los ejercicios}{23}
+\notadocente{22}
+\end{frame}
+
+% ---------- Lámina 23 ----------
+\begin{frame}{Practica para el Control 1}
+\begin{tarjeta}[halign=center]{1.5cm}
+\begin{minipage}{0.6cm}\numero{1}\end{minipage}%
+\begin{minipage}{\dimexpr\linewidth-0.6cm}\raggedright
+\dest{Una empresa quiere saber cómo viven sus conductores los cambios de turno. ¿Qué enfoque conviene?}\\[2pt]
+a) Cuantitativo\quad b) Cualitativo\quad c) Ninguno
+\end{minipage}
+\end{tarjeta}
+\par\vspace{0.22cm}
+\begin{tarjeta}[halign=center]{1.5cm}
+\begin{minipage}{0.6cm}\numero{2}\end{minipage}%
+\begin{minipage}{\dimexpr\linewidth-0.6cm}\raggedright
+\dest{¿Cuál es un objetivo específico comprobable?}\\[2pt]
+a) Mejorar la empresa\quad b) Comparar el tiempo medio por zona\quad c) Conocer los datos
+\end{minipage}
+\end{tarjeta}
+\par\vspace{0.22cm}
+\begin{tarjeta}[halign=center]{1.5cm}
+\begin{minipage}{0.6cm}\numero{3}\end{minipage}%
+\begin{minipage}{\dimexpr\linewidth-0.6cm}\raggedright
+\dest{Al comparar dos turnos se obtiene p = 0,30. ¿Qué se concluye?}\\[2pt]
+a) H\textsubscript{0} es verdadera\quad b) Hay gran diferencia\quad c) Falta evidencia para rechazar H\textsubscript{0}
+\end{minipage}
+\end{tarjeta}
+\mensaje{Trabajo individual, 4 minutos.}
+\notadocente{23}
+\end{frame}
+
+% ---------- Lámina 24 ----------
+\begin{frame}{Respuestas y justificación}
+\begin{tabla}{L{2.4cm}L{2.0cm}L{9.9cm}}
+\rowcolor{unabblue}
+\cab{Pregunta} & \cab{Clave} & \cab{Por qué} \\
+\dest{1. Enfoque} & b & Busca comprender experiencias, no medir una cantidad \\
+\rowcolor{unabice}
+\dest{2. Objetivo} & b & Tiene un verbo claro y un resultado que se puede verificar \\
+\dest{3. Valor p} & c & No rechazar H\textsubscript{0} no demuestra que sea verdadera \\
+\end{tabla}
+\mensaje{Si fallaste una, vuelve a la clase correspondiente antes del control.}
+\notadocente{24}
+\end{frame}
+
+% ---------- Lámina 25 ----------
+\begin{frame}{Control 1: qué repasar}
+\begin{columns}[T,onlytextwidth]
+\column{0.318\textwidth}
+\begin{tarjeta}[valign=top,fontupper=\small\raggedright]{3.1cm}
+\rojo{Semana~1}\\[2pt]
+\dest{El problema}\\[2pt]
+Problema investigable, objetivos, variables
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[valign=top,fontupper=\small\raggedright]{3.1cm}
+\rojo{Semana~2}\\[2pt]
+\dest{El método}\\[2pt]
+Enfoques, alcances, hipótesis, indicadores
+\end{tarjeta}
+\column{0.318\textwidth}
+\begin{tarjeta}[valign=top,fontupper=\small\raggedright]{3.1cm}
+\rojo{Semana~3}\\[2pt]
+\dest{El análisis}\\[2pt]
+Medición, valor p, resultados y conclusiones
+\end{tarjeta}
+\end{columns}
+\par\vspace{0.22cm}
+\begin{texto}
+\begin{itemize}
+    \item Es individual y vale 7~\% de la nota final.
+    \item Incluye interpretar resultados y vincularlos con hipótesis.
+\end{itemize}
+\end{texto}
+\mensaje{Revisa la rúbrica antes de responder y justifica con los datos del caso.}
+\notadocente{25}
+\end{frame}
+
+% ---------- Lámina 26 ----------
+\begin{frame}{Cierre: lo que te llevas hoy}
+\begin{columns}[T,onlytextwidth]
+\column{0.488\textwidth}
+\begin{tarjeta}[valign=top,fontupper=\small\raggedright]{4.7cm}
+\dest{Ideas clave}
+\begin{itemize}
+    \item Explorar viene antes de probar.
+    \item Un cero puede ser un dato faltante.
+    \item El valor p no mide importancia.
+    \item Toda conclusión tiene un límite.
+\end{itemize}
+\end{tarjeta}
+\column{0.488\textwidth}
+\begin{tarjeta}[valign=top,fontupper=\small\raggedright]{4.7cm}
+\rojo{Comprueba si lo entendiste}
+\begin{itemize}
+    \item ¿Qué pierdes al imputar?
+    \item ¿Qué significa rechazar H\textsubscript{0}?
+    \item ¿A quién puedes extender tus resultados?
+\end{itemize}
+\end{tarjeta}
+\end{columns}
+\mensaje{Próxima semana: fuentes de información, limpieza de datos y regresión.}
+\notadocente{26}
+\end{frame}
+
+% ---------- Lámina 27 ----------
+\begin{frame}{Referencias}
+\begin{texto}
+Cejas, M., Liccioni, E., Aldaz, S., Murillo, M., y Venegas-Álvarez, G. (2023). Enfoque cuantitativo y cualitativo: Una mirada de los métodos mixtos. Feduez.\\[2pt]
+Hernández Sampieri, R., y Mendoza Torres, C. P. (2023). Metodología de la investigación: Las rutas cuantitativa, cualitativa y mixta (2.ª ed.). McGraw-Hill.\\[2pt]
+Perez, C. (2025). Análisis Exploratorio de Datos EAD. Universidad Andrés Bello.\\[2pt]
+Smith, J. W., et al. (1988). Using the ADAP learning algorithm to forecast the onset of diabetes mellitus. Proc. Annu. Symp. Comput. Appl. Med. Care, 261-265.
+\end{texto}
+\par\vspace{0.22cm}
+\begin{tarjeta}[colback=unabice]{1.4cm}
+\dest{Para esta semana}\\[2pt]
+Lee el Tema 3, termina el notebook y prepara el Control 1.
+\end{tarjeta}
+\notadocente{27}
+\end{frame}
+
+\end{document}

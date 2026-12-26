@@ -11,5 +11,5 @@
 # Copias de respaldo
 *.backup.*
 
-# Fuentes con notas del docente y pautas: se publica solo el PDF
-/Semana_0[1-4]/*.tex
+# Notas del docente (pautas): solo locales
+*_notas.tex
