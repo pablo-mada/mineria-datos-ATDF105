@@ -1,0 +1,248 @@
+---
+title: "PCA, árbol de decisión y red neuronal"
+subtitle: "ATDF105 Minería de Datos | Semana 5 | Universidad Andrés Bello"
+output: html_notebook
+---
+
+Código en R del manual PDF5. Ejecuta los bloques de arriba hacia abajo con el triángulo verde o con *Run > Run All*.
+
+El primer bloque repite la carga y la preparación de las semanas 3 y 4, así que este archivo funciona por sí solo. La primera vez se instalan los paquetes que falten: necesitas internet. Los datos también se leen desde internet.
+
+## 1. Carga y preparación
+
+```{r}
+# Código en R (preparación: manuales PDF3 y PDF4)
+
+if(!require(dplyr)) install.packages("dplyr", dependencies = TRUE)
+library(dplyr)
+
+# El manual usa data("PimaIndiansDiabetes") del paquete mlbench, pero la versión 2.1.12
+# de mlbench ya no incluye esos datos. Aquí se leen los mismos 768 registros desde un CSV.
+url <- "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+pima <- read.csv(url, header = FALSE, colClasses = "numeric",
+                 col.names = c("pregnant", "glucose", "pressure", "triceps", "insulin",
+                               "mass", "pedigree", "age", "diabetes"))
+pima$diabetes <- factor(pima$diabetes, levels = c(0, 1), labels = c("neg", "pos"))
+
+vars_con_ceros <- c("glucose", "pressure", "triceps", "insulin", "mass")
+pima <- pima %>%
+  mutate(across(all_of(vars_con_ceros), ~na_if(., 0)))
+
+# Para el PCA: solo filas completas (PDF5, paso 4: na.omit y scale)
+dataPima <- na.omit(pima)
+pima_scaled <- scale(dataPima[, -9])
+
+# Para el árbol y la red: datos imputados con la mediana y escalados (PDF4)
+pima_imputada <- pima %>%
+  mutate(across(all_of(vars_con_ceros),
+                ~ifelse(is.na(.), median(., na.rm = TRUE), .)))
+df_scaled <- pima_imputada
+df_scaled[, -9] <- scale(pima_imputada[, -9])
+
+nrow(dataPima)
+nrow(df_scaled)
+```
+
+Deben quedar 392 filas completas para el PCA y 768 imputadas para los modelos. El manual parte de `pima_scaled` y `df_scaled` ya creados; aquí se crean primero.
+
+## 2. Aplicar PCA
+
+```{r}
+# Código en R (manual PDF5, PCA, paso 2)
+
+pima_pca <- prcomp(pima_scaled, center = TRUE, scale. = TRUE)
+summary(pima_pca)
+```
+
+PC1 explica 0.3199 de la varianza; PC1 y PC2 juntos, 0.5145.
+
+## 3. Varianza explicada y acumulada
+
+```{r}
+# Código en R (manual PDF5, PCA, paso 5)
+
+if(!require(ggplot2)) install.packages("ggplot2")
+library(ggplot2)
+
+varianza <- pima_pca$sdev^2
+varianza_prop <- varianza / sum(varianza)
+varianza_acum <- cumsum(varianza_prop)
+
+var_df <- data.frame(
+  Componente = 1:length(varianza_prop),
+  Varianza = varianza_prop,
+  Varianza_Acumulada = varianza_acum
+)
+
+ggplot(var_df, aes(x = Componente)) +
+  geom_bar(aes(y = Varianza), stat = "identity", fill = "skyblue", alpha = 0.7) +
+  geom_line(aes(y = Varianza_Acumulada), color = "red", linewidth = 1.2) +
+  geom_point(aes(y = Varianza_Acumulada), color = "red", size = 2) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Varianza explicada y acumulada - PCA dataPima",
+       x = "Componente Principal",
+       y = "Proporción de Varianza") +
+  theme_minimal()
+
+round(varianza, 2)   # autovalores
+```
+
+Con cuatro componentes se llega a 0.7839 y con cinco, a 0.8739. Tres autovalores son mayores que 1: 2.56, 1.56 y 1.20.
+
+## 4. Cargas de los componentes
+
+```{r}
+# Código en R (manual PDF5, PCA, paso 3: cargas)
+
+pima_pca$rotation
+```
+
+En PC1 las mayores son glucose (0.424) y age (0.412).
+
+## 5. Pacientes en dos componentes
+
+```{r}
+# Código en R (manual PDF5, PCA, paso 3: gráfico)
+
+pca_df <- data.frame(pima_pca$x[, 1:2], diabetes = dataPima$diabetes)
+
+ggplot(pca_df, aes(x = PC1, y = PC2, color = diabetes)) +
+  geom_point(size = 2, alpha = 0.7) +
+  labs(title = "PCA - dataPima (Pima Indians Diabetes limpio)",
+       x = "Componente Principal 1",
+       y = "Componente Principal 2") +
+  theme_minimal()
+```
+
+Cada punto es un paciente. Los grupos se superponen: el PCA no usa el diagnóstico.
+
+## 6. Árbol de decisión
+
+```{r}
+# Código en R (manual PDF5, árbol, pasos 1 a 4)
+
+if(!require(caTools)) install.packages("caTools")
+if(!require(rpart)) install.packages("rpart")
+if(!require(rpart.plot)) install.packages("rpart.plot")
+library(caTools)
+library(rpart)
+library(rpart.plot)
+
+# La misma división de la semana 4
+set.seed(42)
+split <- sample.split(df_scaled$diabetes, SplitRatio = 0.8)
+train_data <- subset(df_scaled, split == TRUE)
+test_data  <- subset(df_scaled, split == FALSE)
+
+# Árbol completo: es el que se evalúa
+modelo_arbol <- rpart(diabetes ~ ., data = train_data, method = "class")
+anterior <- par(mar = c(1, 1, 1, 1))   # márgenes pequeños, para que quepa en el panel
+rpart.plot(modelo_arbol)
+
+# Árbol limitado a 4 niveles: es más fácil de leer
+modelo_arbol_grande <- rpart(diabetes ~ ., data = train_data, method = "class",
+                             control = rpart.control(maxdepth = 4, minsplit = 4))
+rpart.plot(modelo_arbol_grande)
+par(anterior)   # vuelve a los márgenes normales
+```
+
+El árbol completo tiene 18 hojas y el de 4 niveles, 5. Los cortes están en desviaciones estándar: glucose < 0.19 equivale a unos 127,5 mg/dL.
+
+## 7. Evaluar el árbol
+
+```{r}
+# Código en R (manual PDF5, árbol, pasos 5 a 7)
+
+predicciones <- predict(modelo_arbol, newdata = test_data, type = "class")
+
+tabla_confusion <- table(Predicción = predicciones, Realidad = test_data$diabetes)
+print(tabla_confusion)
+
+exactitud <- sum(predicciones == test_data$diabetes) / nrow(test_data)
+print(paste("Exactitud:", exactitud))
+```
+
+La tabla debe mostrar 88 y 31 en la fila neg, y 12 y 23 en la fila pos. La exactitud es 0.7208.
+
+## 8. Entrenar la red neuronal
+
+```{r}
+# Código en R (manual PDF5, red neuronal, pasos 1 a 5)
+# Ejecuta este bloque completo: la semilla fija la división y los pesos iniciales.
+
+if(!require(neuralnet)) install.packages("neuralnet")
+if(!require(caret)) install.packages("caret")
+library(neuralnet)
+library(caret)
+
+# Copia con la respuesta en 0 y 1, para no alterar df_scaled
+df_red <- df_scaled
+df_red$diabetes <- ifelse(df_red$diabetes == "pos", 1, 0)
+
+set.seed(42)
+train_index <- createDataPartition(df_red$diabetes, p = 0.8, list = FALSE)
+train_red <- df_red[train_index, ]
+test_red  <- df_red[-train_index, ]
+
+formula_nn <- diabetes ~ pregnant + glucose + pressure + triceps + insulin + mass + pedigree + age
+
+# Primer entrenamiento: es la red que dibuja el manual
+modelo_nn <- neuralnet(formula_nn, data = train_red, hidden = 5,
+                       linear.output = FALSE, lifesign = "minimal")
+plot(modelo_nn, rep = "best")
+
+# Segundo entrenamiento: de aquí salen la matriz y el AUC del manual
+modelo_nn <- neuralnet(formula_nn, data = train_red, hidden = 5,
+                       linear.output = FALSE, lifesign = "minimal")
+```
+
+El primer entrenamiento termina en 1384 pasos con error 33.57589, y el segundo en 4048 pasos con error 34.13998. Son distintos porque cada uno parte de pesos al azar. Los resultados del manual salen de esta secuencia; por eso conviene ejecutar el bloque completo.
+
+## 9. Evaluar la red
+
+```{r}
+# Código en R (manual PDF5, red neuronal, pasos 6 a 8)
+
+pred_nn <- neuralnet::compute(modelo_nn, test_red[, 1:8])
+probabilidades <- pred_nn$net.result
+clases_pred <- ifelse(probabilidades > 0.5, 1, 0)
+
+conf_matrix <- table(Predicción = clases_pred, Realidad = test_red$diabetes)
+conf_matrix
+
+# Las filas son la predicción: [1,2] son los no detectados (FN) y [2,1], las falsas alarmas (FP).
+# El manual los tiene intercambiados.
+TN <- conf_matrix[1, 1]
+FN <- conf_matrix[1, 2]
+FP <- conf_matrix[2, 1]
+TP <- conf_matrix[2, 2]
+
+exactitud_nn <- (TP + TN) / sum(conf_matrix)
+precision <- TP / (TP + FP)
+recall <- TP / (TP + FN)
+f1_score <- 2 * ((precision * recall) / (precision + recall))
+
+cat("Exactitud:", round(exactitud_nn, 3), "\n")
+cat("Precisión:", round(precision, 3), "\n")
+cat("Sensibilidad (Recall):", round(recall, 3), "\n")
+cat("F1-Score:", round(f1_score, 3), "\n")
+```
+
+La tabla debe mostrar 81 y 26 en la fila 0, y 18 y 28 en la fila 1. La exactitud es 0.712, la precisión 0.609, la sensibilidad 0.519 y el F1 0.56.
+
+## 10. Curva ROC y AUC
+
+```{r}
+# Código en R (manual PDF5, red neuronal, paso 9)
+
+if(!require(pROC)) install.packages("pROC")
+library(pROC)
+
+roc_nn <- roc(test_red$diabetes, as.numeric(probabilidades))
+cat("AUC:", auc(roc_nn), "\n")
+
+plot(roc_nn, col = "#2E86AB", lwd = 3,
+     main = "Curva ROC - Red Neuronal (Pima Indians Diabetes)")
+```
+
+El AUC es 0.7792742.
