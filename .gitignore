@@ -9,3 +9,6 @@
 
 # Copias de respaldo
 *.backup.*
+
+# Versión original de la Semana 8: queda solo en el computador
+Semana_08/Notebook_6-Semana_08.ipynb
