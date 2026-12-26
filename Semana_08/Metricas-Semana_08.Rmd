@@ -1,0 +1,195 @@
+---
+title: "Métricas de evaluación y validación cruzada"
+subtitle: "ATDF105 Minería de Datos | Semana 8 | Universidad Andrés Bello"
+output: html_notebook
+---
+
+Código en R del manual PDF8. Ejecuta los bloques en orden con *Run > Run All*. Si repites un bloque suelto, los resultados pueden cambiar, porque el azar sigue el orden del archivo.
+
+La primera vez se instalan los paquetes que falten y puede tardar algunos minutos: necesitas internet. Los datos también se leen desde internet.
+
+## 1. Carga y preparación
+
+```{r}
+# Código en R (manual PDF8, pasos 1 a 3)
+
+paquetes <- c("caret", "dplyr", "e1071", "nnet", "rpart", "pROC", "ggplot2",
+              "naivebayes", "kernlab")   # Los dos últimos los pide caret al entrenar
+for(p in paquetes) if(!requireNamespace(p, quietly = TRUE)) install.packages(p)
+library(caret)
+library(dplyr)
+library(e1071)
+library(nnet)
+library(rpart)
+library(pROC)
+library(ggplot2)
+
+# El manual usa data("PimaIndiansDiabetes") del paquete mlbench, pero la versión 2.1.12
+# de mlbench ya no incluye esos datos. Aquí se leen los mismos 768 registros desde un CSV.
+url <- "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+pima <- read.csv(url, header = FALSE, colClasses = "numeric",
+                 col.names = c("pregnant", "glucose", "pressure", "triceps", "insulin",
+                               "mass", "pedigree", "age", "diabetes"))
+pima$diabetes <- factor(pima$diabetes, levels = c(0, 1), labels = c("neg", "pos"))
+
+# Reemplazar ceros por NA y luego por la mediana
+cols_replace_zero <- c("glucose", "pressure", "triceps", "insulin", "mass")
+for (col in cols_replace_zero) {
+  pima[[col]][pima[[col]] == 0] <- NA
+  pima[[col]][is.na(pima[[col]])] <- median(pima[[col]], na.rm = TRUE)
+}
+
+# Escalar variables numéricas
+numeric_cols <- c("pregnant", "glucose", "pressure", "triceps",
+                  "insulin", "mass", "pedigree", "age")
+pima[, numeric_cols] <- scale(pima[, numeric_cols])
+```
+
+Son los mismos 768 pacientes de las semanas anteriores, imputados con la mediana y escalados.
+
+## 2. Dividir en entrenamiento y prueba
+
+```{r}
+# Código en R (manual PDF8, paso 4)
+
+set.seed(42)
+train_index <- createDataPartition(pima$diabetes, p = 0.8, list = FALSE)
+train_data <- pima[train_index, ]
+test_data  <- pima[-train_index, ]
+
+table(train_data$diabetes)
+table(test_data$diabetes)
+```
+
+Deben quedar 615 pacientes para entrenar (400 y 215) y 153 para la prueba (100 y 53).
+
+## 3. Validación cruzada y entrenamiento
+
+```{r}
+# Código en R (manual PDF8, paso 5: validación cruzada y entrenamiento)
+
+ctrl <- trainControl(
+  method = "cv",
+  number = 10,
+  classProbs = TRUE,
+  summaryFunction = twoClassSummary,
+  savePredictions = "final"
+)
+
+models <- list()
+
+train_model <- function(method_name, formula, data, ctrl, metric = "ROC", ...) {
+  start_time <- Sys.time()
+  model <- train(formula, data = data, method = method_name,
+                 trControl = ctrl, metric = metric, ...)
+  end_time <- Sys.time()
+  time_taken <- as.numeric(difftime(end_time, start_time, units = "secs"))
+  return(list(model = model, time = time_taken))
+}
+
+# Ejecuta este bloque completo, junto con la división de los datos: el azar sigue ese orden
+models$Logistic     <- train_model("glm", diabetes ~ ., train_data, ctrl, "ROC")
+models$DecisionTree <- train_model("rpart", diabetes ~ ., train_data, ctrl, "ROC")
+models$NaiveBayes   <- train_model("naive_bayes", diabetes ~ ., train_data, ctrl, "ROC")
+models$SVM          <- train_model("svmRadial", diabetes ~ ., train_data, ctrl, "ROC")
+models$KNN          <- train_model("knn", diabetes ~ ., train_data, ctrl, "ROC")
+models$NN           <- train_model("nnet", diabetes ~ ., train_data, ctrl, "ROC", trace = FALSE)
+
+# Complemento: AUC en cada uno de los 10 pliegues, y su promedio
+round(models$Logistic$model$resample$ROC, 3)
+round(sapply(models, function(m) c(promedio = mean(m$model$resample$ROC),
+                                   desviacion = sd(m$model$resample$ROC))), 3)
+```
+
+Puede tardar algunos segundos. En la regresión logística, el AUC de los 10 pliegues va de 0.790 a 0.902, con un promedio de 0.843.
+
+## 4. Evaluar con los datos de prueba
+
+```{r}
+# Código en R (manual PDF8, pasos 6 y 7)
+
+metrics_df <- data.frame()
+roc_list <- list()   # Falta en el manual: sin esta lista, el gráfico de curvas ROC da error
+
+for (m in names(models)) {
+  pred  <- predict(models[[m]]$model, newdata = test_data)
+  probs <- predict(models[[m]]$model, newdata = test_data, type = "prob")[, "pos"]
+
+  cm <- confusionMatrix(pred, test_data$diabetes, positive = "pos")
+  roc_obj <- roc(test_data$diabetes, probs, levels = c("neg", "pos"), direction = "<")
+  roc_list[[m]] <- roc_obj
+
+  metrics_df <- rbind(metrics_df, data.frame(
+    Modelo = m,
+    Accuracy = round(cm$overall["Accuracy"], 3),
+    Sensibilidad = round(cm$byClass["Sensitivity"], 3),
+    Especificidad = round(cm$byClass["Specificity"], 3),
+    Precision = round(cm$byClass["Precision"], 3),
+    F1 = round(cm$byClass["F1"], 3),
+    AUC = round(as.numeric(auc(roc_obj)), 3),
+    Tiempo_Seg = round(models[[m]]$time, 2),
+    row.names = NULL
+  ))
+}
+print(metrics_df)
+
+ggplot(metrics_df, aes(x = Modelo, y = Accuracy, fill = Modelo)) +
+  geom_bar(stat = "identity") +
+  geom_text(aes(label = Accuracy), vjust = -0.5, size = 3.5) +
+  labs(title = "Comparación de Exactitud (Accuracy) por Modelo",
+       y = "Accuracy", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+Los resultados deben coincidir con la tabla del manual. La regresión logística tiene la exactitud más alta: 0.765. Los tiempos cambian en cada computador.
+
+## 5. Curvas ROC y AUC
+
+```{r}
+# Código en R (manual PDF8, pasos 8 y 9)
+
+anterior <- par(mar = c(3, 3, 2, 1))   # Márgenes pequeños, para que quepa en el panel
+plot(roc_list[[1]], col = 1, lwd = 2,
+     main = "Comparativa de Curvas ROC - Modelos Supervisados")
+for (i in 2:length(roc_list)) {
+  plot(roc_list[[i]], col = i, add = TRUE, lwd = 2)
+}
+legend("bottomright", legend = paste(names(roc_list),
+                                     "(AUC =", round(sapply(roc_list, auc), 3), ")"),
+       col = 1:length(roc_list), lwd = 2, cex = 0.7)
+par(anterior)
+
+ggplot(metrics_df, aes(x = Modelo, y = AUC, fill = Modelo)) +
+  geom_bar(stat = "identity") +
+  geom_text(aes(label = AUC), vjust = -0.5, size = 3.5) +
+  labs(title = "Comparación de AUC (Área Bajo la Curva ROC)",
+       y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+El AUC más alto es el de la regresión logística (0.806) y el más bajo, el del árbol (0.670).
+
+## 6. Complemento: elegir k y mover el corte
+
+```{r}
+# Complemento: no está en el manual PDF8
+
+# a) Los valores que probó la validación cruzada para KNN
+models$KNN$model$results[, c("k", "ROC", "ROCSD")]
+
+# b) Mover el corte de la regresión logística, mirando solo los datos de entrenamiento
+cv <- models$Logistic$model$pred
+for(corte in c(0.5, 0.4, 0.3, 0.2)){
+  cat("Corte", corte,
+      " sensibilidad:", round(mean(cv$pos[cv$obs == "pos"] >= corte), 3),
+      " especificidad:", round(mean(cv$pos[cv$obs == "neg"] < corte), 3), "\n")
+}
+
+# c) Comprobación, una sola vez, con los datos de prueba
+probs <- predict(models$Logistic$model, newdata = test_data, type = "prob")[, "pos"]
+table(Prediccion = ifelse(probs >= 0.3, "pos", "neg"), Realidad = test_data$diabetes)
+```
+
+Con un corte de 0.3, la regresión logística detecta 42 de los 53 casos de la prueba en vez de 30, pero las falsas alarmas suben de 13 a 33.
