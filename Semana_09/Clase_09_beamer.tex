@@ -122,8 +122,29 @@ Red Neuronal (MLP) & Capas ocultas y $\alpha$ ajustados por CV \\
 \end{tabular}
 \end{center}
 
-\vspace{0.1em}
+\vspace{0.2em}
 \small Objetivo: evitar sobreajuste (Árbol), mejorar sensibilidad (balanceo) y seleccionar hiperparámetros de forma objetiva.
+\end{frame}
+
+\begin{frame}{\texttt{class\_weight='balanced'} --- ¿Qué Hace?}
+Asigna pesos \textbf{inversamente proporcionales} a la frecuencia de cada clase:
+
+\[
+w_j = \frac{n_{\text{total}}}{k \cdot n_j}
+\]
+
+donde $k$ es el número de clases, $n_j$ la frecuencia de la clase $j$.
+
+\vspace{0.4em}
+\alert{Ejemplo en Pima} (500 sanas, 268 diabéticas):
+
+\[
+w_{\text{diabética}} = \frac{768}{2 \cdot 268} \approx 1.43 \qquad
+w_{\text{sana}} = \frac{768}{2 \cdot 500} \approx 0.77
+\]
+
+\vspace{0.4em}
+\textbf{Efecto:} los errores en la clase minoritaria (diabéticas) se penalizan más durante el entrenamiento. El modelo \alert{presta más atención} a detectar diabéticas, subiendo la \textbf{sensibilidad (Recall)}. El costo es una caída en la \textbf{especificidad} (más falsos positivos).
 \end{frame}
 
 % ======================================================================
@@ -149,8 +170,7 @@ KNN & \textbf{0.740} & 0.611 & \textbf{0.81} & 0.623 & 0.795 & 0.15\,s \\
 \end{tabular}
 \end{center}
 
-\vspace{0.4em}
-\small Con \texttt{class\_weight='balanced'} la sensibilidad mejoró notablemente: Árbol 0.481$\rightarrow$0.833, SVM 0.463$\rightarrow$0.722, Logística 0.500$\rightarrow$0.704.
+\vspace{0.3em}
 \end{frame}
 
 \begin{frame}{Matrices de Confusión}
@@ -162,21 +182,23 @@ KNN & \textbf{0.740} & 0.611 & \textbf{0.81} & 0.623 & 0.795 & 0.15\,s \\
 \scriptsize En las matrices: \textbf{Sano (neg)} = no diabética, \textbf{Diabético (pos)} = diabética. VP = acierto en diabéticas, FN = diabética no detectada (error más costoso).
 \end{frame}
 
-\begin{frame}{Accuracy y Curvas ROC}
+\begin{frame}{Curvas ROC}
 \begin{columns}[T]
-\column{0.48\textwidth}
+\column{0.58\textwidth}
 \centering
-\alert{Accuracy por modelo}\\[0.3em]
-\includegraphics[width=\textwidth]{../Creación/figuras/acc.png}
-
-\column{0.48\textwidth}
-\centering
-\alert{Curvas ROC}\\[0.3em]
 \includegraphics[width=\textwidth]{../Creación/figuras/roc.png}
-\end{columns}
 
-\vspace{0.3em}
-\footnotesize AUC: Logística (0.813), SVM (0.810), Red Neuronal (0.808), KNN (0.795), Naive Bayes (0.765), Árbol (0.762). Todos sobre 0.75.
+\column{0.38\textwidth}
+\footnotesize
+\alert{Interpretación}
+\begin{itemize}
+    \item Cuanto más cerca de la esquina superior izquierda, mejor discrimina.
+    \item \textbf{Logística (0.813)} y \textbf{SVM (0.810)}: mejor ordenamiento del riesgo.
+    \item \textbf{Árbol (0.762)}: más cercano a la diagonal, peor discriminación.
+    \item Todos superan AUC 0.75 (umbral aceptable).
+    \item AUC mide \textbf{ordenamiento} de probabilidades, no depende del umbral.
+\end{itemize}
+\end{columns}
 \end{frame}
 
 \begin{frame}{Ajuste del Umbral de Decisión}

@@ -1,0 +1,104 @@
+---
+title: "Regresión logística y regresión lineal"
+subtitle: "ATDF105 Minería de Datos | Semana 4 | Universidad Andrés Bello"
+output: html_notebook
+---
+
+Código en R del manual PDF4, en el mismo orden. Ejecuta los bloques de arriba hacia abajo con el triángulo verde o con *Run > Run All*.
+
+El primer bloque repite la carga y la imputación de la semana 3, así que este archivo funciona por sí solo. La primera vez se instalan los paquetes que falten: necesitas internet. Los datos también se leen desde internet.
+
+## 1. Carga e imputación
+
+```{r}
+# Código en R (manual PDF3, pasos 13, 14, 23 y 25)
+
+if(!require(dplyr)) install.packages("dplyr", dependencies = TRUE)
+library(dplyr)
+
+# El manual usa data("PimaIndiansDiabetes") del paquete mlbench, pero la versión 2.1.12
+# de mlbench ya no incluye esos datos. Aquí se leen los mismos 768 registros desde un CSV.
+url <- "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+pima <- read.csv(url, header = FALSE, colClasses = "numeric",
+                 col.names = c("pregnant", "glucose", "pressure", "triceps", "insulin",
+                               "mass", "pedigree", "age", "diabetes"))
+pima$diabetes <- factor(pima$diabetes, levels = c(0, 1), labels = c("neg", "pos"))
+
+vars_con_ceros <- c("glucose", "pressure", "triceps", "insulin", "mass")
+pima <- pima %>%
+  mutate(across(all_of(vars_con_ceros), ~na_if(., 0)))
+
+pima_imputada <- pima %>%
+  mutate(across(all_of(vars_con_ceros),
+                ~ifelse(is.na(.), median(., na.rm = TRUE), .)))
+
+colSums(is.na(pima_imputada))
+```
+
+Ya no debe quedar ningún faltante.
+
+## 2. Escalar y dividir
+
+```{r}
+# Código en R (manual PDF4, pasos 1 a 3)
+
+pima_imputada$diabetes <- factor(pima_imputada$diabetes, levels = c("neg", "pos"))
+
+df_scaled <- pima_imputada
+df_scaled[, -9] <- scale(pima_imputada[, -9])   # todas menos diabetes
+
+if(!require(caTools)) install.packages("caTools")
+library(caTools)
+set.seed(42)
+split <- sample.split(df_scaled$diabetes, SplitRatio = 0.8)
+
+train_data <- subset(df_scaled, split == TRUE)
+test_data  <- subset(df_scaled, split == FALSE)
+
+nrow(train_data)
+nrow(test_data)
+```
+
+Quedan 614 registros para entrenar y 154 para probar.
+
+## 3. Regresión logística
+
+```{r}
+# Código en R (manual PDF4, paso 5)
+
+log_model <- glm(diabetes ~ ., data = train_data, family = binomial)
+summary(log_model)
+```
+
+El coeficiente de glucose es 1.14555.
+
+## 4. Matriz de confusión y exactitud
+
+```{r}
+# Código en R (manual PDF4, pasos 9 a 11)
+
+y_test <- test_data$diabetes
+
+predicciones_prob  <- predict(log_model, newdata = test_data, type = "response")
+predicciones_clase <- ifelse(predicciones_prob > 0.5, "pos", "neg")
+
+tabla_confusion <- table(Predicción = predicciones_clase, Realidad = y_test)
+print(tabla_confusion)
+
+exactitud <- sum(predicciones_clase == y_test) / length(y_test)
+print(paste("Exactitud:", exactitud))
+```
+
+La tabla debe mostrar 89 y 28 en la fila neg, y 11 y 26 en la fila pos. La exactitud es 0.7467.
+
+## 5. Regresión lineal múltiple
+
+```{r}
+# Código en R (manual PDF4, paso 16)
+
+modelo_lineal <- lm(glucose ~ pregnant + pressure + triceps + insulin + mass + pedigree + age,
+                    data = train_data)
+summary(modelo_lineal)
+```
+
+El R² (Multiple R-squared) es 0.2754.

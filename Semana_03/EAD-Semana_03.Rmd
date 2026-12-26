@@ -1,0 +1,134 @@
+---
+title: "Análisis Exploratorio de Datos (EAD)"
+subtitle: "ATDF105 Minería de Datos | Semana 3 | Universidad Andrés Bello"
+output: html_notebook
+---
+
+Código en R del manual PDF3, en el mismo orden. Ejecuta los bloques de arriba hacia abajo con el triángulo verde o con *Run > Run All*.
+
+La primera vez se instalan los paquetes que falten: necesitas internet. Los datos también se leen desde internet.
+
+## 1. Paquetes y carga de los datos
+
+```{r}
+# Código en R (manual PDF3, pasos 13 y 14)
+
+if(!require(dplyr)) install.packages("dplyr", dependencies = TRUE)
+if(!require(ggplot2)) install.packages("ggplot2", dependencies = TRUE)
+
+library(dplyr)
+library(ggplot2)
+
+# El manual usa data("PimaIndiansDiabetes") del paquete mlbench, pero la versión 2.1.12
+# de mlbench ya no incluye esos datos. Aquí se leen los mismos 768 registros desde un CSV.
+url <- "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+pima <- read.csv(url, header = FALSE, colClasses = "numeric",
+                 col.names = c("pregnant", "glucose", "pressure", "triceps", "insulin",
+                               "mass", "pedigree", "age", "diabetes"))
+pima$diabetes <- factor(pima$diabetes, levels = c(0, 1), labels = c("neg", "pos"))
+```
+
+## 2. Primeras filas y estructura
+
+```{r}
+# Código en R (manual PDF3, pasos 15 y 16)
+
+head(pima)
+str(pima)
+```
+
+768 observaciones y 9 variables.
+
+## 3. Resumen y faltantes
+
+```{r}
+# Código en R (manual PDF3, pasos 18 y 20)
+
+summary(pima)
+colSums(is.na(pima))   # todo 0: R tampoco ve los faltantes
+```
+
+R no detecta faltantes, porque están escritos como 0.
+
+## 4. Ceros que son faltantes
+
+```{r}
+# Código en R (manual PDF3, pasos 22 a 24)
+
+if(!require(visdat)) install.packages("visdat")
+library(visdat)
+
+vars_con_ceros <- c("glucose", "pressure", "triceps", "insulin", "mass")
+pima <- pima %>%
+  mutate(across(all_of(vars_con_ceros), ~na_if(., 0)))
+
+colSums(is.na(pima))
+print(vis_dat(pima))
+
+# Opción A: eliminar registros con NA
+pima_sinNA <- na.omit(pima)
+nrow(pima_sinNA)   # 392
+```
+
+Deben aparecer 5 faltantes en glucose, 35 en pressure, 227 en triceps, 374 en insulin y 11 en mass. Quedan 392 filas completas.
+
+## 5. Imputar con la mediana
+
+```{r}
+# Código en R (manual PDF3, pasos 25 y 26)
+
+pima_imputada <- pima %>%
+  mutate(across(all_of(vars_con_ceros),
+                ~ifelse(is.na(.), median(., na.rm = TRUE), .)))
+
+colSums(is.na(pima_imputada))
+summary(pima_imputada)
+```
+
+Ya no debe quedar ningún faltante.
+
+## 6. Las ocho variables según el diagnóstico
+
+```{r}
+# Código en R (manual PDF3, paso 27)
+
+if(!require(tidyr)) install.packages("tidyr")
+library(tidyr)
+pima_long <- pima_imputada %>%
+  pivot_longer(cols = -diabetes, names_to = "variable", values_to = "valor")
+
+ggplot(pima_long, aes(x = valor, fill = diabetes)) +
+  geom_histogram(position = "identity", alpha = 0.6, bins = 30) +
+  facet_wrap(~ variable, scales = "free", ncol = 3)
+```
+
+## 7. Prueba de Shapiro-Wilk
+
+```{r}
+# Código en R (manual PDF3, paso 27)
+
+sapply(pima_imputada[, 1:8], function(x) shapiro.test(x)$p.value)
+```
+
+Los 8 valores p son menores que 0,05. El de glucose es 1.523253e-11.
+
+## 8. Normalidad en gráficos
+
+```{r, fig.width=8, fig.height=7}
+# Código en R (manual PDF3, pasos 28 a 30)
+
+ggplot(pima_imputada, aes(x = glucose)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 30, fill = "skyblue", color = "black") +
+  geom_density(color = "red", linewidth = 1) +
+  stat_function(fun = dnorm, args = list(mean = mean(pima_imputada$glucose),
+                                         sd = sd(pima_imputada$glucose)),
+                color = "darkgreen", linetype = "dashed")
+
+# Márgenes pequeños para que los 9 espacios quepan en el panel de RStudio
+anterior <- par(mfrow = c(3, 3), mar = c(2, 2, 2, 0.5))
+for (col in names(pima_imputada[, 1:8])) {
+  qqnorm(pima_imputada[[col]], main = paste("Q-Q Plot -", col))
+  qqline(pima_imputada[[col]], col = "red")
+}
+par(anterior)   # vuelve a la configuración normal
+```

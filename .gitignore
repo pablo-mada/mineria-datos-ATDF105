@@ -1,22 +1,15 @@
-.venv/
-.vscode/
-Correcciones/
-Creación/
-.DS_Store
+# Se ignora todo, salvo el Beamer, los notebooks y los archivos de R de cada semana
+/*
+!/.gitignore
+!/Semana_*/
+/Semana_*/*
+!/Semana_*/Clase_*_beamer.pdf
+!/Semana_*/Clase_*_beamer.tex
+!/Semana_*/Notebook_*.ipynb
+!/Semana_*/*.Rmd
 
-# Solo archivos sueltos de la raíz
-/*.pdf
-/*.docx
-/*.doc
-/*.pptx
-/*.xlsx
+# Copias de respaldo
+*.backup.*
 
-# Subcarpetas de Datasets
-Datasets/adult/
-Datasets/bank+marketing/
-
-# Formativas y materiales relacionados
-Formativa_Semana_06/
-
-# Guía de modelos
-Guia_Modelos/
+# Fuentes con notas del docente y pautas: se publica solo el PDF
+/Semana_0[1-4]/*.tex
