@@ -1,0 +1,233 @@
+---
+title: "SVM, Naive Bayes y KNN"
+subtitle: "ATDF105 Minería de Datos | Semana 6 | Universidad Andrés Bello"
+output: html_notebook
+---
+
+Código en R del manual PDF6. Ejecuta los bloques de arriba hacia abajo con el triángulo verde o con *Run > Run All*.
+
+El primer bloque repite la carga y la preparación, así que este archivo funciona por sí solo. La primera vez se instalan los paquetes que falten: necesitas internet. Los datos también se leen desde internet.
+
+## 1. Carga y preparación
+
+```{r}
+# Código en R (manual PDF6, SVM, pasos 1 a 4)
+
+if(!require(caret)) install.packages("caret")
+if(!require(e1071)) install.packages("e1071")
+if(!require(dplyr)) install.packages("dplyr")
+library(caret)       # Para preprocesamiento y métricas
+library(e1071)       # Para SVM y Naive Bayes
+library(dplyr)       # Manipulación de datos
+
+# El manual usa data("PimaIndiansDiabetes") del paquete mlbench, pero la versión 2.1.12
+# de mlbench ya no incluye esos datos. Aquí se leen los mismos 768 registros desde un CSV.
+url <- "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+pima_imputada <- read.csv(url, header = FALSE, colClasses = "numeric",
+                          col.names = c("pregnant", "glucose", "pressure", "triceps", "insulin",
+                                        "mass", "pedigree", "age", "diabetes"))
+pima_imputada$diabetes <- ifelse(pima_imputada$diabetes == 1, "pos", "neg")
+
+# 2. Imputar ceros en las columnas donde no tiene sentido
+cols_replace_zero <- c("glucose", "pressure", "triceps", "insulin", "mass")
+for(col in cols_replace_zero){
+  pima_imputada[[col]][pima_imputada[[col]] == 0] <- NA
+}
+pima_imputada <- pima_imputada %>%
+  mutate(across(all_of(cols_replace_zero), ~ifelse(is.na(.), median(., na.rm = TRUE), .)))
+
+# 3. Normalizar los datos
+numeric_cols <- c("pregnant", "glucose", "pressure", "triceps", "insulin", "mass", "pedigree", "age")
+pima_scaled <- pima_imputada
+pima_scaled[numeric_cols] <- scale(pima_imputada[numeric_cols])
+
+# 4. Convertir variable de respuesta a factor
+pima_scaled$diabetes <- factor(pima_scaled$diabetes, levels = c("neg", "pos"))
+```
+
+El manual parte de `pima_imputada` ya creada; aquí se crea primero.
+
+## 2. Dividir en entrenamiento y prueba
+
+```{r}
+# Código en R (manual PDF6, SVM, paso 5)
+
+set.seed(42)
+train_index <- createDataPartition(pima_scaled$diabetes, p = 0.8, list = FALSE)
+train_data <- pima_scaled[train_index, ]
+test_data  <- pima_scaled[-train_index, ]
+
+nrow(train_data)
+nrow(test_data)
+```
+
+Deben quedar 615 pacientes para entrenar y 153 para probar.
+
+## 3. Entrenar la SVM
+
+```{r}
+# Código en R (manual PDF6, SVM, pasos 6 y 7)
+
+svm_model <- svm(diabetes ~ ., data = train_data, kernel = "radial", probability = TRUE)
+svm_model
+
+predictions <- predict(svm_model, test_data, probability = TRUE)
+```
+
+El modelo usa 338 vectores soporte.
+
+## 4. Evaluar la SVM
+
+```{r}
+# Código en R (manual PDF6, SVM, pasos 8 a 10)
+
+conf_matrix <- table(Realidad = test_data$diabetes, Predicción = predictions)
+print(conf_matrix)
+
+accuracy <- sum(diag(conf_matrix)) / sum(conf_matrix)
+print(paste("Exactitud:", round(accuracy, 3)))
+
+conf_stats <- confusionMatrix(predictions, test_data$diabetes, positive = "pos")
+print(conf_stats$byClass)
+
+# Graficar la matriz de confusión
+if(!require(ggplot2)) install.packages("ggplot2")
+library(ggplot2)
+conf_melt <- as.data.frame(conf_matrix)
+colnames(conf_melt) <- c("Realidad", "Predicción", "value")
+
+ggplot(conf_melt, aes(x = Realidad, y = Predicción, fill = value)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = value), color = "white", size = 6) +
+  scale_fill_gradient(low = "lightblue", high = "darkblue") +
+  theme_minimal() +
+  ggtitle("Matriz de Confusión - SVM")
+```
+
+La tabla debe mostrar 82 y 18 en la fila neg, y 27 y 26 en la fila pos. La exactitud es 0.706, la precisión 0.591, la sensibilidad 0.491 y el F1 0.536.
+
+**Ojo:** en este manual las filas son la realidad y las columnas, la predicción. En las semanas 4 y 5 era al revés.
+
+## 5. Entrenar Naive Bayes
+
+```{r}
+# Código en R (manual PDF6, Naive Bayes, pasos 1 a 7)
+
+if(!require(caTools)) install.packages("caTools")
+library(caTools)     # Para dividir el dataset
+
+df <- pima_scaled    # Mismos datos imputados y escalados
+
+set.seed(42)
+split <- sample.split(df$diabetes, SplitRatio = 0.8)
+train_nb <- subset(df, split == TRUE)    # En el manual se llama train_data
+test_nb  <- subset(df, split == FALSE)   # En el manual se llama test_data
+
+nb_model <- naiveBayes(diabetes ~ ., data = train_nb)
+nb_model$apriori            # Pacientes de cada clase
+nb_model$tables$glucose     # Media y desviación de la glucosa en cada clase
+
+predictions <- predict(nb_model, test_nb)
+```
+
+El manual usa aquí otra función para dividir, así que los pacientes de prueba no son los mismos de la SVM: son 154. Para no borrar la partición anterior, las tablas se llaman `train_nb` y `test_nb`.
+
+## 6. Evaluar Naive Bayes
+
+```{r}
+# Código en R (manual PDF6, Naive Bayes, pasos 8 a 11)
+
+conf_matrix <- table(Realidad = test_nb$diabetes, Predicción = predictions)
+print(conf_matrix)
+
+accuracy <- sum(diag(conf_matrix)) / sum(conf_matrix)
+print(paste("Exactitud:", round(accuracy, 3)))
+
+confusion_stats <- confusionMatrix(predictions, test_nb$diabetes, positive = "pos")
+print(confusion_stats$byClass)
+
+# Graficar la matriz de confusión
+if(!require(ggplot2)) install.packages("ggplot2")
+library(ggplot2)
+conf_melt <- as.data.frame(conf_matrix)
+colnames(conf_melt) <- c("Realidad", "Predicción", "value")
+
+ggplot(conf_melt, aes(x = Realidad, y = Predicción, fill = value)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = value), color = "white", size = 6) +
+  scale_fill_gradient(low = "lightblue", high = "darkblue") +
+  theme_minimal() +
+  ggtitle("Matriz de Confusión - Naive Bayes")
+```
+
+La tabla debe mostrar 84 y 16 en la fila neg, y 28 y 26 en la fila pos. La exactitud es 0.714, la precisión 0.619, la sensibilidad 0.481 y el F1 0.542.
+
+## 7. Entrenar y evaluar KNN
+
+```{r}
+# Código en R (manual PDF6, KNN, pasos 5 a 9)
+
+library(class)       # Contiene knn(). El manual no la carga, pero es necesaria
+
+X_train <- train_data[, numeric_cols]
+X_test  <- test_data[, numeric_cols]
+y_train <- train_data$diabetes
+y_test  <- test_data$diabetes
+
+set.seed(42)
+k <- 7  # número de vecinos
+pred_knn <- knn(train = X_train, test = X_test, cl = y_train, k = k)
+
+conf_matrix <- table(Realidad = y_test, Predicción = pred_knn)
+print(conf_matrix)
+
+accuracy <- sum(diag(conf_matrix)) / sum(conf_matrix)
+print(paste("Exactitud:", round(accuracy, 3)))
+
+conf_stats <- confusionMatrix(pred_knn, y_test, positive = "pos")
+print(conf_stats$byClass)
+
+# Graficar la matriz de confusión
+if(!require(ggplot2)) install.packages("ggplot2")
+library(ggplot2)
+conf_melt <- as.data.frame(conf_matrix)
+colnames(conf_melt) <- c("Realidad", "Predicción", "value")
+
+ggplot(conf_melt, aes(x = Realidad, y = Predicción, fill = value)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = value), color = "white", size = 6) +
+  scale_fill_gradient(low = "lightblue", high = "darkblue") +
+  theme_minimal() +
+  ggtitle("Matriz de Confusión - KNN (k = 7)")
+```
+
+La tabla debe mostrar 79 y 21 en la fila neg, y 24 y 29 en la fila pos. La exactitud es 0.706, la precisión 0.58, la sensibilidad 0.547 y el F1 0.563.
+
+## 8. Complemento: kernels, escala y K
+
+```{r}
+# Complemento: no está en el manual PDF6
+
+# a) Otros kernels
+for(kernel in c("linear", "polynomial", "sigmoid")){
+  m <- svm(diabetes ~ ., data = train_data, kernel = kernel)
+  cat("\nKernel", kernel, "\n")
+  print(table(Realidad = test_data$diabetes, Predicción = predict(m, test_data)))
+}
+
+# b) KNN con los datos sin escalar
+crudos <- pima_imputada[, numeric_cols]
+set.seed(42)
+sin_escalar <- knn(crudos[train_index, ], crudos[-train_index, ], y_train, k = 7)
+print(table(Realidad = y_test, Predicción = sin_escalar))
+
+# c) Efecto de K
+for(k in c(1, 7, 51)){
+  set.seed(42)
+  en_entrenamiento <- mean(knn(X_train, X_train, y_train, k = k) == y_train)
+  en_prueba <- mean(knn(X_train, X_test, y_train, k = k) == y_test)
+  cat("K =", k, " entrenamiento:", round(en_entrenamiento, 3), " prueba:", round(en_prueba, 3), "\n")
+}
+```
+
+Sin escalar, la exactitud de KNN baja a 0.673. Con K = 1 acierta todo el entrenamiento, pero solo 0.608 en prueba.
