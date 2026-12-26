@@ -1,0 +1,197 @@
+---
+title: "Distancias, estandarización y conclusión del proyecto"
+subtitle: "ATDF105 Minería de Datos | Semana 9 | Universidad Andrés Bello"
+output: html_notebook
+---
+
+El manual PDF9 no trae código: muestra cómo escribir la conclusión de un proyecto con los resultados del manual PDF8. Estos bloques calculan lo que esa conclusión necesita, con los mismos datos y la misma división.
+
+Ejecuta los bloques en orden con *Run > Run All*. La primera vez se instalan los paquetes que falten: necesitas internet.
+
+## 1. Cargar, imputar y dividir
+
+```{r}
+# Código en R: la misma preparación del manual PDF8
+
+paquetes <- c("caret", "pROC", "ggplot2")
+for(p in paquetes) if(!requireNamespace(p, quietly = TRUE)) install.packages(p)
+library(caret)
+library(pROC)
+library(ggplot2)
+
+url <- "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+pima <- read.csv(url, header = FALSE, colClasses = "numeric",
+                 col.names = c("pregnant", "glucose", "pressure", "triceps", "insulin",
+                               "mass", "pedigree", "age", "diabetes"))
+pima$diabetes <- factor(pima$diabetes, levels = c(0, 1), labels = c("neg", "pos"))
+
+# Reemplazar ceros por NA y luego por la mediana
+cols_replace_zero <- c("glucose", "pressure", "triceps", "insulin", "mass")
+for (col in cols_replace_zero) {
+  pima[[col]][pima[[col]] == 0] <- NA
+  pima[[col]][is.na(pima[[col]])] <- median(pima[[col]], na.rm = TRUE)
+}
+
+# La misma división del manual PDF8
+set.seed(42)
+train_index <- createDataPartition(pima$diabetes, p = 0.8, list = FALSE)
+train_data <- pima[train_index, ]
+test_data  <- pima[-train_index, ]
+c(entrenamiento = nrow(train_data), prueba = nrow(test_data))
+```
+
+Deben quedar 615 pacientes para entrenar y 153 para la prueba. Todavía no se escala, porque eso es lo que vamos a estudiar.
+
+## 2. Medir distancias
+
+```{r}
+# Código en R: tres formas de medir la distancia
+
+entregas <- rbind(A = c(km = 2, paradas = 3),
+                  B = c(km = 5, paradas = 7))
+dist(entregas, method = "euclidean")
+dist(entregas, method = "manhattan")
+dist(entregas, method = "maximum")     # Chebyshev
+```
+
+Las distancias son 5 (euclidiana), 7 (Manhattan) y 4 (Chebyshev).
+
+## 3. El efecto de la escala
+
+```{r}
+# Código en R: el efecto de la escala
+
+pacientes <- data.frame(glucose = c(120, 125, 140), pedigree = c(0.30, 1.50, 0.30),
+                        row.names = c("Ana", "Berta", "Carla"))
+round(dist(pacientes), 2)
+
+# Z-score, con el promedio y la desviación estándar de los 768 pacientes
+z <- scale(pacientes, center = colMeans(pima[, c("glucose", "pedigree")]),
+           scale = sapply(pima[, c("glucose", "pedigree")], sd))
+round(dist(z), 2)
+
+# Las tres técnicas aplicadas a la glucosa
+g <- pima$glucose
+zscore  <- (g - mean(g)) / sd(g)
+minmax  <- (g - min(g)) / (max(g) - min(g))
+robusto <- (g - median(g)) / IQR(g)
+round(sapply(list(zscore = zscore, minmax = minmax, robusto = robusto), summary), 2)
+```
+
+Sin escalar, Ana se parece más a Berta (5.14). Con Z-score, se parece más a Carla (0.66).
+
+## 4. ¿Qué escala le conviene a KNN?
+
+```{r}
+# Código en R: KNN con distintas escalas, evaluado con validación cruzada
+
+ctrl <- trainControl(method = "cv", number = 10, classProbs = TRUE,
+                     summaryFunction = twoClassSummary)
+
+probar <- function(datos, preparacion) {
+  set.seed(42)
+  modelo <- train(diabetes ~ ., data = datos, method = "knn", trControl = ctrl,
+                  metric = "ROC", preProcess = preparacion, tuneGrid = data.frame(k = 9))
+  round(modelo$results$ROC, 3)
+}
+
+train_robusto <- train_data
+train_robusto[, 1:8] <- lapply(train_robusto[, 1:8], function(x) (x - median(x)) / IQR(x))
+
+c(sin_escalar = probar(train_data, NULL),
+  minmax      = probar(train_data, "range"),
+  zscore      = probar(train_data, c("center", "scale")),
+  robusto     = probar(train_robusto, NULL))
+
+# ¿Por qué falla el robusto? El rango intercuartílico de la insulina es muy pequeño
+IQR(pima$insulin)
+```
+
+El AUC promedio es 0.813 sin escalar, 0.830 con Min-Max, 0.835 con Z-score y 0.754 con el robusto.
+
+## 5. Un gráfico con mensaje
+
+```{r}
+# Código en R: un gráfico con mensaje (cifras de la tabla del manual PDF8)
+
+auc_modelos <- data.frame(
+  Modelo = c("Logística", "Red neuronal", "Naive Bayes", "SVM", "KNN", "Árbol"),
+  AUC = c(0.806, 0.789, 0.782, 0.772, 0.755, 0.670))
+
+ggplot(auc_modelos, aes(x = reorder(Modelo, AUC), y = AUC, fill = Modelo == "Logística")) +
+  geom_col() +
+  geom_text(aes(label = AUC), hjust = -0.1, size = 3.5) +
+  coord_flip(ylim = c(0.5, 0.85)) +
+  scale_fill_manual(values = c("grey70", "#AE1E29"), guide = "none") +
+  labs(title = "La regresión logística es la que mejor ordena el riesgo",
+       subtitle = "AUC en 153 pacientes de prueba (0.5 equivale a adivinar)", x = "", y = "") +
+  theme_minimal()
+```
+
+El título dice la conclusión y el color la destaca.
+
+## 6. ¿Se sostiene la hipótesis?
+
+```{r}
+# Código en R: ¿se sostiene la hipótesis?
+
+numeric_cols <- names(pima)[1:8]
+pima_z <- pima
+pima_z[, numeric_cols] <- scale(pima_z[, numeric_cols])
+
+completo <- glm(diabetes ~ ., data = pima_z[train_index, ], family = binomial)
+nulo     <- glm(diabetes ~ 1, data = pima_z[train_index, ], family = binomial)
+
+# Prueba conjunta: ¿las ocho variables aportan algo?
+anova(nulo, completo, test = "Chisq")
+
+# Aporte de cada variable: razón de chances (OR), intervalo de 95 % y valor p
+tabla <- summary(completo)$coefficients[-1, ]
+round(data.frame(OR = exp(tabla[, 1]),
+                 desde = exp(tabla[, 1] - 1.96 * tabla[, 2]),
+                 hasta = exp(tabla[, 1] + 1.96 * tabla[, 2]),
+                 p = tabla[, 4]), 3)
+```
+
+En conjunto, las variables aportan (p < 0.001). Una por una, solo cuatro tienen un aporte propio: glucosa, IMC, embarazos y pedigrí.
+
+## 7. Del corte a la decisión
+
+```{r}
+# Código en R: qué significa cada corte para el centro de salud
+
+probs <- predict(completo, newdata = pima_z[-train_index, ], type = "response")
+for(corte in c(0.5, 0.4, 0.3)){
+  m <- table(Prediccion = factor(probs >= corte, c(FALSE, TRUE)), Realidad = test_data$diabetes)
+  cat("Corte", corte, ": detecta", m[2, 2], "de 53, con", m[2, 1], "falsas alarmas\n")
+}
+
+# Intervalo de confianza para la sensibilidad con corte 0.5 (30 de 53)
+round(binom.test(30, 53)$conf.int, 2)
+```
+
+Con 0.5 detecta 30 de 53 casos; con 0.3 detecta 42, pero las falsas alarmas suben de 13 a 33.
+
+## 8. Para la casa: predecir un precio
+
+```{r}
+# Código en R: predecir el precio de un diamante
+
+diamantes <- as.data.frame(diamonds)        # Viene con ggplot2
+diamantes$cut     <- as.integer(diamantes$cut)
+diamantes$color   <- 8 - as.integer(diamantes$color)   # En los datos, D es el mejor color
+diamantes$clarity <- as.integer(diamantes$clarity)
+
+set.seed(42)
+filas <- sample(nrow(diamantes), round(0.8 * nrow(diamantes)))
+lineal <- lm(price ~ carat + cut + color + clarity + depth + table, data = diamantes[filas, ])
+real     <- diamantes$price[-filas]
+estimado <- predict(lineal, diamantes[-filas, ])
+
+cat("MAE: ", round(mean(abs(real - estimado))), "\n")
+cat("RMSE:", round(sqrt(mean((real - estimado)^2))), "\n")
+cat("R2:  ", round(1 - sum((real - estimado)^2) / sum((real - mean(real))^2), 3), "\n")
+cat("Precios negativos:", sum(estimado < 0), "de", length(estimado), "\n")
+```
+
+El MAE es de unos 851 dólares y el R² es 0.902. Las cifras difieren un poco de las de Python, porque el sorteo es otro.
